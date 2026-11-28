@@ -22,3 +22,12 @@
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin() && request.auth.uid != uid;
     }
+
+    // Tessere fidelity: il cliente legge SOLO la propria tessera conoscendo il codice (10 caratteri casuali),
+    // non puo' elencarle; contiene solo nome, punti e premio (niente telefono). Scrive solo lo staff.
+    match /tessere/{codice} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isStaff();
+      allow delete: if isStaff();
+    }

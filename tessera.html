@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La mia tessera · The Galleon</title><meta name="theme-color" content="#0F1B2D"><link rel="icon" href="icona.svg">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1B2D;--gold:#E0B252}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0B1422;color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:22px 16px 40px}
+.card{border-radius:22px;padding:22px;background:linear-gradient(140deg,#1C3152,#0F1B2D 60%);box-shadow:0 12px 40px rgba(0,0,0,.45);border:1px solid #ffffff1a;position:relative;overflow:hidden}
+.card:after{content:"⚓";position:absolute;right:-10px;top:-24px;font-size:120px;opacity:.06}
+.top{display:flex;justify-content:space-between;align-items:center}.top b{letter-spacing:2px;font-size:12px;color:var(--gold)}.top span{font-size:12px;color:#9FB0C8}
+h1{margin:14px 0 2px;font-size:26px}.liv{color:#C9D4E4;font-size:14px}
+.qr{background:#fff;border-radius:16px;padding:14px;margin:18px auto 8px;width:max-content}.qr img{display:block;width:220px;height:220px;image-rendering:pixelated}
+.cod{text-align:center;letter-spacing:4px;font-weight:800;color:#C9D4E4}
+.pt{display:flex;align-items:flex-end;gap:8px;margin-top:18px}.pt b{font-size:44px;color:var(--gold);line-height:1}.pt span{color:#C9D4E4;padding-bottom:6px}
+.bar{height:8px;background:#ffffff1f;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--gold)}
+.muted{color:#9FB0C8;font-size:13px;margin-top:8px}.box{background:#ffffff0d;border-radius:16px;padding:14px;margin-top:14px;font-size:14px;color:#C9D4E4}
+a{color:var(--gold)}
+</style>
+</head>
+<body><main id="m"><div class="card">Caricamento…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyBzpnM1H7Nk99bGqiKoFvJfZfUEhxYt1yI",authDomain:"galleon-club.firebaseapp.com",projectId:"galleon-club",storageBucket:"galleon-club.firebasestorage.app",messagingSenderId:"256580919264",appId:"1:256580919264:web:1639030e273fae781fd585"}));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const c=(new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const m=document.getElementById("m");
+(async()=>{
+ if(c.length<8){m.innerHTML=`<div class="card">Link della tessera non valido.</div>`;return;}
+ let t;try{const s=await getDoc(doc(db,"tessere",c));if(!s.exists())throw 0;t=s.data();}catch(e){m.innerHTML=`<div class="card"><b>Tessera non attiva</b><div class="muted">Chiedi al personale del The Galleon una nuova tessera.</div></div>`;return;}
+ const qr=qrcode(0,"M");qr.addData("GCARD:"+c);qr.make();
+ const pct=t.prossimoPunti?Math.min(100,Math.round((t.punti||0)/t.prossimoPunti*100)):100;
+ const dt=t.aggiornato?.toDate?t.aggiornato.toDate().toLocaleDateString("it-IT"):"";
+ m.innerHTML=`<div class="card"><div class="top"><b>THE GALLEON CLUB</b><span>Fidelity</span></div><h1>${esc(t.nome||"")}</h1><div class="liv">${esc(t.livello||"Membro")}</div>
+ <div class="qr">${qr.createImgTag(6,0)}</div><div class="cod">${esc(c.replace(/(.{4})(?=.)/g,"$1 "))}</div>
+ <div class="pt"><b>${Number(t.punti||0).toLocaleString("it-IT")}</b><span>punti</span></div>
+ ${t.prossimoPunti?`<div class="bar"><i style="width:${pct}%"></i></div><div class="muted">Ti mancano ${t.prossimoPunti-(t.punti||0)} punti per: ${esc(t.prossimoPremio)}</div>`:t.premioDisponibile?`<div class="muted" style="color:var(--gold)">🎁 Premio disponibile: ${esc(t.premioDisponibile)}</div>`:""}
+ ${dt?`<div class="muted">Saldo aggiornato al ${dt}</div>`:""}</div>
+ <div class="box">Mostra questo QR in cassa a ogni visita: ${esc(t.regola||"accumuli punti a ogni conto")}.<br><br>📲 <b>Salvala sul telefono:</b> su iPhone tocca Condividi → "Aggiungi alla schermata Home"; su Android tocca ⋮ → "Aggiungi a schermata Home".</div>
+ <div class="muted" style="text-align:center;margin-top:16px"><a href="https://pietrocrescenzipc-bot.github.io/penelope/privacy.html">Privacy</a></div>`;
+})();
+</script>
+</body></html>

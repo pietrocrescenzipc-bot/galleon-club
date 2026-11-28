@@ -2,7 +2,9 @@
 Back office CRM, promozioni e privacy GDPR del The Galleon Pub & Pizzeria.
 Usa lo stesso database Firebase di Penelope ("galleon-club"): clienti, prenotazioni, promo e coupon sono condivisi. Penelope resta attiva e invariata.
 
-- `index.html` – back office: Panoramica, Clienti (scheda con consensi e storico), Segmenti, Promozioni, Privacy GDPR (richieste interessati, conservazione, registro attività, registro trattamenti), Staff e ruoli
+- `tessera.html?c=CODICE` – tessera fidelity del cliente con QR e saldo punti
+- `scanner.html` – scanner sala: tessere fidelity (carica punti dal conto, riscatta premi) e coupon promo
+- `index.html` – back office: Panoramica, Fidelity, Clienti (scheda con consensi e storico), Segmenti, Promozioni, Privacy GDPR (richieste interessati, conservazione, registro attività, registro trattamenti), Staff e ruoli
 - Pagine pubbliche coupon/scanner/informativa: per ora quelle di Penelope (coupon.html, scansiona.html, privacy.html), indirizzo impostabile in Privacy → Impostazioni
 - `firestore-regole.txt` – regole da aggiungere in Firebase
 

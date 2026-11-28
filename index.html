@@ -86,7 +86,7 @@ const S={me:null,cfg:{}};const isAdmin=()=>S.me?.ruolo==="admin";
 const RET={inattivoGg:60,conservazioneMesi:24,profilazioneMesi:12};
 
 /* ---------- navigazione ---------- */
-const MENU=[["home","📊","Panoramica"],["clienti","👥","Clienti"],["segmenti","🎯","Segmenti"],["promo","🎟️","Promozioni"],["privacy","🛡️","Privacy GDPR"],["staff","🔑","Staff e ruoli"]];
+const MENU=[["home","📊","Panoramica"],["clienti","👥","Clienti"],["fidelity","⭐","Fidelity"],["segmenti","🎯","Segmenti"],["promo","🎟️","Promozioni"],["privacy","🛡️","Privacy GDPR"],["staff","🔑","Staff e ruoli"]];
 let PAG="home",RICH=0;
 function drawNav(){
  $("#nav").innerHTML=`<div class="brand"><i>⚓</i><div><b>Galleon Club</b><small>CRM · Promo · Privacy</small></div></div>`+MENU.filter(m=>m[0]!=="staff"||isAdmin()).map(([k,ic,t])=>`<button data-p="${k}" class="${k===PAG?"on":""}">${ic} ${t}${k==="privacy"&&RICH?`<span class="n">${RICH}</span>`:""}</button>`).join("")+
@@ -174,7 +174,9 @@ async function scheda(id,tab="profilo"){
   <div class="sez" style="margin-top:14px">Tag</div><div>${(c.tags||[]).filter(t=>!/Fiammelle$|^Segno|^Nazionalit|^anno /.test(t)).map(t=>`<span class="tag">${esc(t)}${` <a href="#" data-rt="${esc(t)}" style="text-decoration:none;color:#999">×</a>`}</span>`).join("")||'<span class="muted">Nessun tag</span>'}</div>
   <div style="display:flex;gap:8px;margin-top:6px"><input class="f" id="sTg" placeholder="Aggiungi tag…"><button class="btn sm" id="sTa">+</button></div>
   <div class="sez">Note di servizio</div><div style="white-space:pre-line">${esc(c.note||"—")}</div><div class="muted" style="margin-top:4px">Le note su allergie servono solo al servizio in sala, non al marketing.</div>
+  <div id="sF"></div>
   ${c.telefono?`<div style="margin-top:14px"><a class="btn ok sm" style="text-decoration:none" target="_blank" href="https://wa.me/${telNorm(c.telefono)}">💬 WhatsApp</a></div>`:""}`;
+  boxFidelity(c);
   $("#sTa").onclick=async()=>{const t=$("#sTg").value.trim();if(!t)return;await updateDoc(doc(db,"clienti",id),{tags:arrayUnion(t)});scheda(id);};
   B.querySelectorAll("[data-rt]").forEach(a=>a.onclick=async e=>{e.preventDefault();await updateDoc(doc(db,"clienti",id),{tags:arrayRemove(a.dataset.rt)});scheda(id);});
  }
@@ -248,6 +250,58 @@ async function anonimizza(c,silenzioso){
  log("anonimizzazione cliente",{cliente:c.id});if(!silenzioso){toast("Dati cancellati");scheda(c.id,"consensi");}return true;
 }
 
+
+/* ---------- FIDELITY ---------- */
+const PREMI=()=>(S.cfg.premi||[{punti:100,nome:"Buono cena 10 €"},{punti:200,nome:"Buono cena 20 €"},{punti:300,nome:"Buono cena 30 €"}]).slice().sort((a,b)=>a.punti-b.punti);
+const PPE=()=>Number(S.cfg.punti_per_euro)||1;
+const snapTessera=(c,punti)=>{const P=PREMI(),nx=P.find(p=>p.punti>punti),disp=P.filter(p=>p.punti<=punti).pop();
+ return {nome:c.nome||"",punti,livello:punti>=500?"Gold":punti>=400?"Silver":"Membro",prossimoPunti:nx?nx.punti:null,prossimoPremio:nx?nx.nome:null,premioDisponibile:disp?disp.nome:null,regola:`${PPE()} punto per ogni euro speso`,aggiornato:serverTimestamp()};};
+const codTessera=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join("");};
+const linkTessera=k=>new URL("tessera.html?c="+k,location.href.split("#")[0]).href;
+const msgTessera=(c,k)=>`Ciao ${c.nome||""}! ⚓ Ecco la tua nuova tessera fedeltà del The Galleon con i tuoi ${c.puntiFidelity||0} punti: ${linkTessera(k)}\nMostrala in cassa a ogni visita per accumulare punti. Salvala nella schermata Home del telefono!`;
+function aggiungiTessera(b,c){const k=codTessera();b.update(doc(db,"clienti",c.id),{tessera:k,tesseraIl:oggi(),iscrittoFidelity:true});b.set(doc(db,"tessere",k),snapTessera(c,c.puntiFidelity||0));if(c.tessera)b.delete(doc(db,"tessere",c.tessera));return k;}
+async function iscrittiTutti(){const out=[];let last=null;for(;;){const s=await getDocs(query(C(),where("iscrittoFidelity","==",true),orderBy("__name__"),...(last?[startAfter(last)]:[]),limit(1000)));s.docs.forEach(d=>out.push({id:d.id,...d.data()}));if(s.size<1000)break;last=s.docs[s.docs.length-1];}return out;}
+const qrLib=()=>window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);});
+
+P.fidelity=async()=>{
+ const Q=query(C(),where("iscrittoFidelity","==",true)),minP=PREMI()[0]?.punti||100;
+ $("#main").innerHTML=`<div class="hd"><h1>Fidelity</h1><span class="sub">${PPE()} punto per ogni euro · premi da ${minP} punti</span><span class="sp"></span><a class="btn ghost" style="text-decoration:none" href="scanner.html" target="_blank">📷 Scanner sala</a></div>
+ <div class="grid g4" id="fK">${["Iscritti","Con tessera Galleon","Punti in circolo","Con premio da ritirare"].map(t=>`<div class="card kpi"><small>${t}</small><b>…</b></div>`).join("")}</div>
+ ${isAdmin()?`<div class="card" style="margin-top:14px"><b>Tessere personali con QR</b><div class="muted" style="margin:4px 0 12px">Le tessere di Pienissimo non valgono in Galleon Club. Ogni iscritto riceve una tessera nuova con il suo QR e i suoi punti già caricati: la apre dal telefono con un link e la mostra in cassa.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="fG">⚓ Crea le tessere mancanti</button><button class="btn ghost" id="fX">⬇ Elenco link da inviare</button><button class="btn ghost" id="fU">🔄 Aggiorna i saldi sulle tessere</button></div><div id="fP" class="muted" style="margin-top:10px"></div></div>`:""}
+ <div class="sez">Classifica punti</div><div class="card" style="padding:4px 8px"><table><thead><tr><th>Cliente</th><th>Punti</th><th>Totale accumulato</th><th>Premio</th><th>Tessera</th></tr></thead><tbody id="fB"><tr><td colspan="5" class="muted">Caricamento…</td></tr></tbody></table></div>`;
+ const [n,nt,pc,np]=await Promise.all([cnt(Q),cnt(query(Q,where("tessera",">",""))),getAggregateFromServer(Q,{t:sum("puntiFidelity")}).then(r=>r.data().t).catch(()=>null),cnt(query(Q,where("puntiFidelity",">=",minP)))]);
+ $("#fK").innerHTML=[["Iscritti",n],["Con tessera Galleon",nt],["Punti in circolo",pc],["Con premio da ritirare",np]].map(([t,v])=>`<div class="card kpi"><small>${t}</small><b>${v===null?"—":fmt(v)}</b></div>`).join("");
+ try{const s=await getDocs(query(Q,orderBy("puntiFidelity","desc"),limit(50)));const P2=PREMI();
+  $("#fB").innerHTML=s.docs.map(d=>{const c=d.data(),pr=P2.filter(p=>p.punti<=(c.puntiFidelity||0)).pop();return `<tr class="cl" data-c="${d.id}"><td><b>${esc(c.nome)} ${esc(c.cognome||"")}</b><div class="muted">${esc(c.telefono||"")}</div></td><td><b>${fmt(c.puntiFidelity)}</b></td><td>${fmt(c.puntiTotali||0)}</td><td>${pr?`<span class="bdg b-ok">🎁 ${esc(pr.nome)}</span>`:"—"}</td><td>${c.tessera?'<span class="bdg b-b">✓ attiva</span>':'<span class="bdg b-g">da creare</span>'}</td></tr>`;}).join("")||`<tr><td colspan="5" class="muted">Nessun iscritto</td></tr>`;
+  $$("#fB [data-c]").forEach(r=>r.onclick=()=>{CF.cur=r.dataset.c;CF.q="";vai("clienti");});}catch(e){$("#fB").innerHTML=`<tr><td colspan="5">${idxLink(e)}</td></tr>`;}
+ if(!isAdmin())return;
+ const pr=t=>$("#fP").textContent=t;
+ $("#fG").onclick=async()=>{pr("Leggo gli iscritti…");const L=(await iscrittiTutti()).filter(c=>!c.tessera&&!c.anonimizzato);
+  if(!L.length){pr("Tutti gli iscritti hanno già la tessera ✓");return;}
+  const MAX=4000,lotto=L.slice(0,MAX);
+  if(!confirm(`Creo ${lotto.length} tessere${L.length>MAX?` (le altre ${L.length-MAX} domani: il piano gratuito di Firebase permette circa 20.000 scritture al giorno)`:""}. Procedo?`)){pr("");return;}
+  let b=writeBatch(db),k=0;for(const c of lotto){aggiungiTessera(b,c);if(++k%200===0){await b.commit();b=writeBatch(db);pr(`Create ${k}/${lotto.length}…`);}}await b.commit();
+  log("tessere fidelity create",{clienti:k});pr(`Fatto: ${k} tessere create. Ora scarica l'elenco dei link da inviare.`);toast("Tessere create");};
+ $("#fX").onclick=async()=>{pr("Preparo l'elenco…");const L=(await iscrittiTutti()).filter(c=>c.tessera&&c.telefono);
+  scarica(`tessere-fidelity-${oggi()}.csv`,csvTxt([["Nome","Cognome","Telefono","Punti","Link tessera","Messaggio WhatsApp","Consenso marketing"],...L.map(c=>[c.nome,c.cognome,c.telefono,c.puntiFidelity||0,linkTessera(c.tessera),msgTessera(c,c.tessera),c.consensi?.marketing?"sì":"no"])]));
+  log("export tessere fidelity",{righe:L.length});pr(`${L.length} tessere nel file. Il messaggio con il link è un avviso di servizio (riguarda punti già suoi): si può mandare anche a chi non ha il consenso marketing, purché non contenga offerte.`);};
+ $("#fU").onclick=async()=>{pr("Aggiorno…");const L=(await iscrittiTutti()).filter(c=>c.tessera);let b=writeBatch(db),k=0;for(const c of L){b.set(doc(db,"tessere",c.tessera),snapTessera(c,c.puntiFidelity||0));if(++k%400===0){await b.commit();b=writeBatch(db);pr(`${k}/${L.length}…`);}}await b.commit();pr(`Saldi aggiornati su ${k} tessere ✓`);};
+};
+
+async function boxFidelity(c){
+ const el=$("#sF");if(!el)return;const pt=c.puntiFidelity||0,P2=PREMI(),nx=P2.find(p=>p.punti>pt),disp=P2.filter(p=>p.punti<=pt).pop();
+ let qr="";if(c.tessera){try{await qrLib();const q=qrcode(0,"M");q.addData("GCARD:"+c.tessera);q.make();qr=q.createImgTag(3,4);}catch(e){}}
+ el.innerHTML=`<div class="card" style="background:linear-gradient(140deg,#1C3152,#0F1B2D);color:#fff;border:0;margin-top:14px"><div style="display:flex;gap:14px;align-items:center"><div style="flex:1"><small style="color:#9FB0C8">Fidelity${c.iscrittoFidelity?"":" · non iscritto"}</small><div style="font-size:30px;font-weight:800;color:var(--gold)">${fmt(pt)} <span style="font-size:14px;color:#C9D4E4">punti</span></div><div style="font-size:12.5px;color:#C9D4E4">${disp?"🎁 Premio disponibile: "+esc(disp.nome):nx?`Mancano ${nx.punti-pt} punti per: ${esc(nx.nome)}`:""}</div></div>${qr?`<div style="background:#fff;border-radius:10px;padding:4px">${qr}</div>`:""}</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${c.tessera?`<button class="btn gold sm" id="tW">💬 Invia tessera</button><button class="btn ghost sm" id="tC">🔗 Copia link</button><button class="btn ghost sm" id="tR">↻ Nuova tessera</button>`:`<button class="btn gold sm" id="tN">⚓ Crea tessera</button>`}<button class="btn ghost sm" id="tP">± Punti</button></div></div>`;
+ const crea=async()=>{const b=writeBatch(db);aggiungiTessera(b,c);await b.commit();log("tessera fidelity "+(c.tessera?"sostituita":"creata"),{cliente:c.id});toast(c.tessera?"Nuova tessera: la vecchia non vale più":"Tessera creata");scheda(c.id);};
+ if(c.tessera){$("#tW").onclick=()=>window.open(`https://wa.me/${telNorm(c.telefono)}?text=${encodeURIComponent(msgTessera(c,c.tessera))}`,"_blank");$("#tC").onclick=()=>{navigator.clipboard?.writeText(linkTessera(c.tessera));toast("Link copiato");};$("#tR").onclick=()=>{if(confirm("Creare una tessera nuova? Quella vecchia smette di funzionare (usalo se il cliente l'ha persa o condivisa)."))crea();};}
+ else $("#tN").onclick=crea;
+ $("#tP").onclick=()=>modal("Punti di "+c.nome,`<label class="l">Punti da aggiungere (negativo per togliere)</label><input class="f" id="mp" type="number"><label class="l">Motivo</label><input class="f" id="mm" value="Correzione manuale">`,async ov=>{const v=parseInt(ov.querySelector("#mp").value);if(!v)return false;const nuovo=Math.max(0,pt+v),b=writeBatch(db);
+  b.update(doc(db,"clienti",c.id),{puntiFidelity:nuovo,iscrittoFidelity:true,...(v>0?{puntiTotali:(c.puntiTotali||0)+v}:{})});b.set(doc(collection(db,"clienti",c.id,"eventi")),{tipo:"fidelity",testo:`${ov.querySelector("#mm").value} · saldo ${nuovo}`,punti:v,quando:serverTimestamp(),da:S.me.nome||""});
+  if(c.tessera)b.set(doc(db,"tessere",c.tessera),snapTessera(c,nuovo));await b.commit();toast("Punti aggiornati");scheda(c.id);});
+}
+
 /* ---------- SEGMENTI ---------- */
 const segQuery=s=>{const w=[];if(s.mkt==="si")w.push(where("consensi.marketing","==",true));if(s.prof==="si")w.push(where("consensi.profilazione","==",true));
  if(s.tag)w.push(where("tags","array-contains",s.tag));if(s.prov)w.push(where("provenienza","==",s.prov));
@@ -286,7 +340,7 @@ const linkPromo=(id,c)=>{const u=new URL(S.cfg.urlCoupon||"https://pietrocrescen
 P.promo=async()=>{
  const s=await getDocs(collection(db,"promo")).catch(()=>null);const L=(s?s.docs.map(d=>({id:d.id,...d.data()})):[]).sort((a,b)=>String(b.creata||"").localeCompare(String(a.creata||"")));
  const stato=p=>p.attiva===false?["disattivata","b-g"]:p.al&&p.al<oggi()?["scaduta","b-g"]:p.dal&&p.dal>oggi()?["programmata","b-w"]:["attiva","b-ok"];
- $("#main").innerHTML=`<div class="hd"><h1>Promozioni</h1><span class="sub">link → QR personale → scansione in sala</span><span class="sp"></span><a class="btn ghost" style="text-decoration:none" href="${esc((S.cfg.urlCoupon||"https://pietrocrescenzipc-bot.github.io/penelope/coupon.html").replace("coupon.html","scansiona.html"))}" target="_blank">📷 Scanner sala</a>${isAdmin()?`<button class="btn gold" id="pN">+ Nuova promo</button>`:""}</div>
+ $("#main").innerHTML=`<div class="hd"><h1>Promozioni</h1><span class="sub">link → QR personale → scansione in sala</span><span class="sp"></span><a class="btn ghost" style="text-decoration:none" href="scanner.html" target="_blank">📷 Scanner sala</a>${isAdmin()?`<button class="btn gold" id="pN">+ Nuova promo</button>`:""}</div>
  <div class="card" style="padding:4px 8px"><table><thead><tr><th>Promo</th><th>Periodo</th><th>Stato</th><th>Scaricati</th><th>Usati</th><th>Ritorno</th><th>Incasso</th></tr></thead><tbody>${L.map(p=>{const [t,c]=stato(p);return `<tr class="cl" data-p="${p.id}"><td><b>${esc(p.titolo)}</b><div class="muted">${esc(p.gruppoNome||p.segmento||"")}</div></td><td>${itD(p.dal)} → ${itD(p.al)}</td><td><span class="bdg ${c}">${t}</span></td><td data-s="sc">…</td><td data-s="us">…</td><td data-s="rt">…</td><td data-s="in">…</td></tr>`;}).join("")||`<tr><td colspan="7" class="muted">Nessuna promozione</td></tr>`}</tbody></table></div>`;
  $$("[data-p]").forEach(async r=>{const id=r.dataset.p,q=w=>query(collection(db,"coupon"),where("promoId","==",id),...w);const [sc,us]=await Promise.all([cnt(q([])),cnt(q([where("stato","==","usato")]))]);let inc=null;try{inc=(await getAggregateFromServer(q([where("stato","==","usato")]),{t:sum("spesa")})).data().t;}catch(e){}
   r.querySelector('[data-s="sc"]').textContent=fmt(sc);r.querySelector('[data-s="us"]').textContent=fmt(us);r.querySelector('[data-s="rt"]').textContent=(sc?Math.round(us/sc*100):0)+"%";r.querySelector('[data-s="in"]').textContent=inc?fmt(Math.round(inc))+" €":"—";
