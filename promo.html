@@ -5,34 +5,48 @@
 <title>Promo · The Galleon Pub & Pizzeria</title><meta name="theme-color" content="#0F1B2D"><link rel="icon" href="icona.svg"><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0F1B2D;--gold:#E0B252;--acc:#1F9D63;--line:#E6E8EC;--mute:#6B7280;--ko:#D6453D}
-*{box-sizing:border-box}html,body{margin:0;background:#F4F4F1;color:#151A23;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:17px}
+:root{--ink:#0B1422;--ink2:#14233A;--gold:#E8BD5B;--gold2:#FFE3A1;--acc:#1F9D63;--line:#E6E3DA;--mute:#6B7280;--ko:#E5484D}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;color:#151A23;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:17px}
+body{background:radial-gradient(1200px 600px at 50% -10%,#24406B 0%,var(--ink2) 40%,var(--ink) 100%) fixed}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
-.wrap{max-width:520px;margin:0 auto;padding:0 0 40px}
-.hero{position:relative;background:var(--ink)}.hero img{display:block;width:100%;max-height:420px;object-fit:cover}
-.logo{display:block;width:180px;margin:0 auto;padding:14px 0;filter:brightness(1.1)}
-.card{background:#fff;border-radius:20px;padding:20px;margin:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.tit{margin:-40px 12px 0;position:relative}.tit small{color:#A27A1E;letter-spacing:2px;font-weight:800;font-size:12px}.tit h1{margin:4px 0 8px;font-size:27px;line-height:1.15}.tit p{margin:0;color:#3E4654;white-space:pre-line}
-.reg{margin-top:12px;font-size:14px;color:var(--mute)}
-label.l{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-.f{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:14px;background:#fff;font-size:17px}.f:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-.tel{display:flex;gap:8px}.tel span{display:flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;white-space:nowrap}
-.chk{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:15px;line-height:1.4}.chk input{width:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--acc)}
-.go{width:100%;background:var(--acc);color:#fff;font-weight:800;font-size:19px;border-radius:16px;padding:18px;margin-top:8px}.go:disabled{opacity:.5}
-.err{color:var(--ko);font-weight:700;margin-top:10px;text-align:center}
-.qr{display:flex;justify-content:center;margin:10px 0}.qr img{width:250px;height:250px;image-rendering:pixelated}
-.cod{text-align:center;font-weight:800;letter-spacing:5px;font-size:26px}
-.ok{background:#E3F5EC;color:#14653F;border-radius:14px;padding:14px;font-weight:700;text-align:center;white-space:pre-line}
-.btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:16px;font-weight:800;font-size:17px;text-decoration:none;margin-top:10px}
-.wa{background:#25D366;color:#fff}.ml{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-.muted{color:var(--mute);font-size:14px}a{color:#2E63E6}
+.wrap{max-width:540px;margin:0 auto;padding:18px 14px 130px}
+.brand{text-align:center;color:var(--gold);font-weight:800;letter-spacing:4px;font-size:12px;margin:2px 0 14px}.brand b{display:block;color:#fff;letter-spacing:1px;font-size:15px;margin-top:2px}
+.tit{text-align:center;color:#fff;margin:0 4px 16px}.tag{display:inline-block;background:linear-gradient(90deg,var(--gold),#F5D27E);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:2px;border-radius:20px;padding:6px 14px;box-shadow:0 4px 18px rgba(232,189,91,.35)}
+.tit h1{margin:12px 0 0;font-size:34px;line-height:1.1;font-weight:800;background:linear-gradient(180deg,#fff 30%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.hero{border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);position:relative;background:var(--ink2)}
+.hero img{display:block;width:100%;max-height:520px;object-fit:cover}.hero.vuoto{display:grid;place-items:center;height:170px;font-size:80px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#E8EDF5;border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600;backdrop-filter:blur(6px)}.pill.hot{background:rgba(229,72,77,.2);border-color:rgba(229,72,77,.5);color:#FFD6D7}
+.desc{color:#D5DCE7;text-align:center;white-space:pre-line;margin:12px 6px 0;line-height:1.5}
+.card{background:#fff;border-radius:24px;padding:22px 20px;margin-top:18px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.card h2{margin:0 0 4px;font-size:21px}.card .sub{color:var(--mute);font-size:14px;margin-bottom:6px}
+.sec{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:1.5px;color:#A27A1E;margin:22px 0 4px}.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+label.l{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:#3E4654}
+.f{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:15px 14px;background:#FBFAF7;font-size:17px;transition:.15s}.f:focus{outline:0;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px rgba(232,189,91,.2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tel{display:flex;gap:8px}.tel span{display:flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;white-space:nowrap;background:#FBFAF7;font-weight:600}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:14px;margin-top:10px;font-size:15px;line-height:1.45;cursor:pointer;transition:.15s}.chk:has(input:checked){border-color:var(--acc);background:#F1FAF5}
+.chk input{width:24px;height:24px;flex:0 0 24px;margin:0;accent-color:var(--acc)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,20,34,0),rgba(11,20,34,.92) 35%);z-index:5}
+.go{display:block;width:100%;max-width:512px;margin:0 auto;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));color:#fff;font-weight:800;font-size:20px;border-radius:18px;padding:19px;box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 55%,transparent);animation:pulse 2.4s infinite}
+.go:disabled{opacity:.6;animation:none}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.err{color:var(--ko);font-weight:700;margin-top:12px;text-align:center}
+.ticket{background:#fff;border-radius:24px;margin-top:18px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.4);overflow:hidden}
+.ticket .top{background:linear-gradient(135deg,var(--gold),#F5D27E);padding:20px;text-align:center;color:var(--ink)}.ticket .top b{display:block;font-size:24px}
+.ticket .cut{height:0;border-top:2px dashed #E3DED2;margin:0 18px;position:relative}.ticket .cut:before,.ticket .cut:after{content:"";position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--ink2)}.ticket .cut:before{left:-32px}.ticket .cut:after{right:-32px}
+.ticket .bot{padding:18px 20px 22px;text-align:center}
+.qr{display:flex;justify-content:center;margin:6px 0}.qr img{width:240px;height:240px;image-rendering:pixelated}
+.cod{font-weight:800;letter-spacing:6px;font-size:28px}
+.btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:17px;font-weight:800;font-size:17px;text-decoration:none;margin-top:10px}
+.wa{background:#25D366;color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.35)}.ml{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.muted{color:var(--mute);font-size:14px}a{color:#2E63E6}.light{color:#C9D4E4}.light a{color:var(--gold)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body><div class="wrap" id="m"><div class="card" style="text-align:center">Caricamento…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBzpnM1H7Nk99bGqiKoFvJfZfUEhxYt1yI",authDomain:"galleon-club.firebaseapp.com",projectId:"galleon-club",storageBucket:"galleon-club.firebasestorage.app",messagingSenderId:"256580919264",appId:"1:256580919264:web:1639030e273fae781fd585"}));
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,itD=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:"";
@@ -42,18 +56,23 @@ const P=new URLSearchParams(location.search),pid=(P.get("p")||"").replace(/[^A-Z
 const KEY="gc_coupon_"+pid,rnd=n=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(n));return [...b].map(x=>a[x%a.length]).join("");};
 const PRIV="https://pietrocrescenzipc-bot.github.io/penelope/privacy.html";
 const regole=p=>{const r=[];if(p.dal&&p.dal>iso(new Date()))r.push("dal "+itD(p.dal));if(p.al)r.push("fino al "+itD(p.al));if(p.giorni?.length&&p.giorni.length<7)r.push("solo "+p.giorni.map(g=>GG[g]).join(", "));if(p.minPersone>1)r.push(`minimo ${p.minPersone} persone`);if(p.giorniValidita)r.push(`da usare entro ${p.giorniValidita} giorni`);return r.join(" · ");};
-const testa=p=>`${p.img?`<div class="hero"><img src="${p.img}" alt=""></div>`:`<div class="hero"><img class="logo" src="logo-galleon.jpg" alt="The Galleon" onerror="this.remove()" style="max-height:none;object-fit:contain"></div>`}
- <div class="card tit"><small>${esc(p.pagina?.etichetta||"PROMO RISERVATA")}</small><h1>${esc(p.titolo)}</h1><p>${esc(p.descrizione||"")}</p><div class="reg">${esc(regole(p))}</div></div>`;
-function finale(p,c){
+const giorniA=p=>p.al?Math.ceil((new Date(p.al+"T23:59:59")-new Date())/864e5):null;
+const testa=(p,rest)=>{const g=giorniA(p);return `<div class="brand">THE GALLEON<b>Pub &amp; Pizzeria</b></div>
+ <div class="tit"><span class="tag">${esc(p.pagina?.etichetta||"PROMO RISERVATA")}</span><h1>${esc(p.titolo)}</h1></div>
+ ${p.img?`<div class="hero"><img src="${p.img}" alt=""></div>`:`<div class="hero vuoto">🍕</div>`}
+ <div class="pills">${g!==null&&g>=0?`<span class="pill ${g<=3?"hot":""}">⏳ ${g===0?"Scade oggi":g===1?"Scade domani":`Scade tra ${g} giorni`}</span>`:""}${rest!=null?`<span class="pill hot">🔥 ${rest>0?`Ne restano ${rest}`:"Esaurita"}</span>`:""}${p.giorni?.length&&p.giorni.length<7?`<span class="pill">📅 ${p.giorni.map(x=>GG[x].slice(0,3)).join(" ")}</span>`:""}${p.minPersone>1?`<span class="pill">👥 min ${p.minPersone}</span>`:""}</div>
+ ${p.descrizione?`<div class="desc">${esc(p.descrizione)}</div>`:""}`;};
+function finale(p,c,nuovo){
  const qr=qrcode(0,"M");qr.addData(`GALLEON:${c.id}:${c.k}`);qr.make();
  const link=location.origin+location.pathname+`?p=${pid}`,v={nome:c.nome,cognome:c.cognome||"",titolo:p.titolo,scadenza:itD(c.scadenza),link,codice:c.k};
  const msg=riempi(p.pagina?.messaggio||"Ciao @@nome@@! 🎉 Ecco la tua promo “@@titolo@@” del The Galleon, valida fino al @@scadenza@@. Mostra il QR in cassa: @@link@@ (codice @@codice@@)",v);
- $("#m").innerHTML=testa(p)+`<div class="card" style="text-align:center"><div class="ok">${esc(riempi(p.pagina?.conferma||"Fatto @@nome@@! La promo è tua 🎉\nMostra questo QR al personale quando vieni al The Galleon.",v))}</div>
-  <div class="qr">${qr.createImgTag(8,8)}</div><div class="muted">Codice</div><div class="cod">${esc(c.k)}</div>${c.scadenza?`<div class="muted" style="margin-top:6px">Valida fino al ${itD(c.scadenza)}</div>`:""}
+ $("#m").innerHTML=testa(p,null)+`<div class="ticket"><div class="top"><b>🎉 ${esc(riempi(p.pagina?.conferma||"Fatto @@nome@@! La promo è tua",v)).split("\n")[0]}</b><span>${esc((riempi(p.pagina?.conferma||"",v).split("\n").slice(1).join(" "))||"Mostra questo QR al personale quando vieni al The Galleon.")}</span></div><div class="cut"></div>
+  <div class="bot"><div class="qr">${qr.createImgTag(8,8)}</div><div class="muted">Codice</div><div class="cod">${esc(c.k)}</div>${c.scadenza?`<div class="muted" style="margin-top:6px">Valida fino al ${itD(c.scadenza)}</div>`:""}
   <a class="btn2 wa" target="_blank" href="https://wa.me/${c.tel}?text=${encodeURIComponent(msg)}">📲 Mandamela su WhatsApp</a>
   ${c.email?`<a class="btn2 ml" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(riempi(p.pagina?.oggetto||"La tua promo @@titolo@@",v))}&body=${encodeURIComponent(msg)}">✉️ Mandamela per email</a>`:""}
-  <div class="muted" style="margin-top:12px">Il QR resta salvato anche su questa pagina: riaprila dallo stesso telefono quando vuoi.</div></div>
-  ${p.pagina?.prenota!==false?`<div class="card muted" style="text-align:center">Vuoi prenotare? <a href="https://pietrocrescenzipc-bot.github.io/penelope/prenota.html?f=promo">Prenota il tuo tavolo</a></div>`:""}`;
+  <div class="muted" style="margin-top:12px">Il QR resta salvato su questa pagina: riaprila da questo telefono quando vuoi.</div></div></div>
+  ${p.pagina?.prenota!==false?`<div class="desc light" style="margin-top:18px">Vuoi prenotare? <a href="https://pietrocrescenzipc-bot.github.io/penelope/prenota.html?f=promo"><b>Prenota il tuo tavolo →</b></a></div>`:""}`;
+ if(nuovo){const cf=document.createElement("div");cf.className="conf";const col=["#E8BD5B","#25D366","#fff","#E5484D","#2E63E6"];for(let i=0;i<70;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.background=col[i%5];e.style.animationDuration=(1.8+Math.random()*1.8)+"s";e.style.animationDelay=Math.random()*.5+"s";cf.appendChild(e);}document.body.appendChild(cf);setTimeout(()=>cf.remove(),4500);}
 }
 (async()=>{
  if(!pid){$("#m").innerHTML=`<div class="card">Link non valido.</div>`;return;}
@@ -62,19 +81,24 @@ function finale(p,c){
  let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}if(sv){finale(p,sv);return;}
  if(p.al&&p.al<iso(new Date())){$("#m").innerHTML=testa(p)+`<div class="card" style="text-align:center"><b>Questa promozione è scaduta.</b></div>`;return;}
  const C=p.pagina?.campi||{},opt=k=>C[k]||(k==="email"?"facoltativo":"no"),req=k=>opt(k)==="obbligatorio"?" *":"";
+ let usati=0;if(p.maxCoupon){try{const cs=await getDoc(doc(db,"promoCont",pid));usati=cs.exists()?cs.data().n||0:0;}catch(e){}}
+ const rest=p.maxCoupon?Math.max(0,p.maxCoupon-usati):null;
+ if(rest===0){$("#m").innerHTML=testa(p,0)+`<div class="card" style="text-align:center"><h2>Coupon esauriti 😔</h2><div class="sub">Sono stati scaricati tutti. Seguici per le prossime promo!</div></div>`;return;}
  const nQ=(P.get("n")||"").slice(0,40),tQ=(P.get("t")||"").replace(/\D/g,"").replace(/^39(?=3\d{8,9}$)/,"");
- $("#m").innerHTML=testa(p)+`<div class="card"><b style="font-size:19px">${esc(p.pagina?.invito||"Compila e ricevi la tua promo")}</b>
-  <label class="l" for="nome">Nome *</label><input class="f" id="nome" autocomplete="given-name" value="${esc(nQ)}">
-  ${opt("cognome")!=="no"?`<label class="l" for="cogn">Cognome${req("cognome")}</label><input class="f" id="cogn" autocomplete="family-name">`:""}
+ $("#m").innerHTML=testa(p,rest)+`<div class="card"><h2>${esc(p.pagina?.invito||"Compila e ricevi la tua promo")}</h2><div class="sub">Ci vogliono 20 secondi. Il QR arriva subito.</div>
+  <div class="sec">👤 I TUOI DATI</div>
+  ${opt("cognome")!=="no"?`<div class="g2"><div><label class="l" for="nome">Nome *</label><input class="f" id="nome" autocomplete="given-name" value="${esc(nQ)}"></div><div><label class="l" for="cogn">Cognome${req("cognome")}</label><input class="f" id="cogn" autocomplete="family-name"></div></div>`:`<label class="l" for="nome">Nome *</label><input class="f" id="nome" autocomplete="given-name" value="${esc(nQ)}">`}
   <label class="l" for="tel">Cellulare (WhatsApp) *</label><div class="tel"><span>🇮🇹 +39</span><input class="f" id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="333 123 4567" value="${esc(tQ)}"></div>
-  ${opt("email")!=="no"?`<label class="l" for="mail">Email${req("email")}</label><input class="f" id="mail" type="email" inputmode="email" autocomplete="email">`:""}
-  ${opt("nascita")!=="no"?`<label class="l" for="nasc">Data di nascita${req("nascita")}</label><input class="f" id="nasc" type="date">`:""}
-  <label class="chk"><input type="checkbox" id="priv"><span>Ho letto l'<a href="${PRIV}" target="_blank">informativa privacy</a> e acconsento al trattamento dei miei dati per ricevere e usare questa promo. *</span></label>
+  ${opt("email")!=="no"?`<label class="l" for="mail">Email${req("email")}</label><input class="f" id="mail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it">`:""}
+  ${opt("nascita")!=="no"?`<label class="l" for="nasc">Data di nascita${req("nascita")} <span class="muted">· per una sorpresa al compleanno 🎂</span></label><input class="f" id="nasc" type="date">`:""}
+  <div class="sec">🔒 PRIVACY</div>
+  <label class="chk"><input type="checkbox" id="priv"><span>Ho letto l'<a href="${PRIV}" target="_blank">informativa privacy</a> e acconsento al trattamento dei miei dati per ricevere e usare questa promo. <b>*</b></span></label>
   <label class="chk"><input type="checkbox" id="mkt"><span>${esc(p.pagina?.testoMarketing||"Voglio ricevere offerte e novità del The Galleon via WhatsApp, SMS o email (facoltativo).")}</span></label>
   ${p.pagina?.chiediProfilazione!==false?`<label class="chk"><input type="checkbox" id="prof"><span>${esc(p.pagina?.testoProfilazione||"Acconsento all'uso delle mie visite e preferenze per ricevere offerte su misura (facoltativo).")}</span></label>`:""}
-  <button class="go" id="go">${esc(p.pagina?.pulsante||"Scarica la promo")}</button><div class="err" id="err"></div></div>`;
+  <div class="err" id="err"></div></div>
+  <div class="cta"><button class="go" id="go">${esc(p.pagina?.pulsante||"Scarica la promo")} →</button></div>`;
  $("#go").onclick=async()=>{
-  const v=id=>($("#"+id)?.value||"").trim(),err=m=>{$("#err").textContent=m;};
+  const v=id=>($("#"+id)?.value||"").trim(),err=m=>{$("#err").textContent=m;if(m)$("#err").scrollIntoView({behavior:"smooth",block:"center"});};
   const nome=v("nome"),cognome=v("cogn"),tel=v("tel").replace(/\D/g,"").replace(/^0039|^39(?=3\d{8,9}$)/,""),mail=v("mail").toLowerCase(),nasc=v("nasc");
   if(nome.length<2)return err("Scrivi il tuo nome");
   if(opt("cognome")==="obbligatorio"&&!cognome)return err("Scrivi il cognome");
@@ -87,9 +111,11 @@ function finale(p,c){
   const id=pid+"_39"+tel,k=rnd(6);let scad=p.al||"";if(p.giorniValidita){const d=new Date();d.setDate(d.getDate()+Number(p.giorniValidita));const s2=iso(d);if(!scad||s2<scad)scad=s2;}
   const c={promoId:pid,titolo:String(p.titolo||"").slice(0,80),nome:nome.slice(0,40),cognome:cognome.slice(0,40)||null,telefono:"+39"+tel,email:mail||null,nascita:nasc||null,k,stato:"emesso",scadenza:scad,fonte,
    consensi:{privacy:true,marketing:$("#mkt").checked,profilazione:!!$("#prof")?.checked,versione:"2026-11",canale:"promo"},invio:{stato:"in_attesa",whatsapp:true,email:!!mail},creatoIl:serverTimestamp()};
-  try{await setDoc(doc(db,"coupon",id),c);}catch(e){$("#go").disabled=false;return err(e.code==="permission-denied"?"Hai già scaricato questa promo con questo numero, oppure non è più attiva. Riapri il link dal telefono con cui l'hai scaricata.":"Errore di connessione, riprova.");}
+  try{if(p.maxCoupon){const cr=doc(db,"promoCont",pid);let ok=false;for(let t=0;t<3&&!ok;t++){const cs=await getDoc(cr),n=cs.exists()?cs.data().n||0:0;if(n>=p.maxCoupon){$("#go").disabled=false;return err("Mi dispiace, i coupon sono appena finiti 😔");}
+     const b=writeBatch(db);b.set(doc(db,"coupon",id),c);b.set(cr,{n:n+1});try{await b.commit();ok=true;}catch(x){if(t===2)throw x;}}}
+   else await setDoc(doc(db,"coupon",id),c);}catch(e){$("#go").disabled=false;return err(e.code==="permission-denied"?"Hai già scaricato questa promo con questo numero, oppure non è più attiva. Riapri il link dal telefono con cui l'hai scaricata.":"Errore di connessione, riprova.");}
   const loc={id,k,nome:c.nome,cognome:c.cognome,email:c.email,tel:"39"+tel,scadenza:scad};try{localStorage.setItem(KEY,JSON.stringify(loc));}catch(e){}
-  finale(p,loc);window.scrollTo(0,0);
+  finale(p,loc,true);window.scrollTo(0,0);
  };
 })();
 </script>

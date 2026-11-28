@@ -34,3 +34,12 @@
 
     // Coupon (28/11/2026): campi ammessi alla creazione pubblica da promo.html
     // hasOnly(['promoId','titolo','nome','cognome','telefono','email','nascita','k','stato','scadenza','fonte','consensi','invio','creatoIl'])
+
+    // Contatore coupon (limite massimo per promo) – pubblicato 28/11/2026
+    match /promoCont/{pid} {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if isAdmin();
+    }
+    // e nella creazione di /coupon: se la promo ha maxCoupon, il contatore deve salire di 1 nello stesso salvataggio e non superare il massimo
