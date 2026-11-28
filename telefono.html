@@ -139,8 +139,53 @@ nav button{font-size:13px;min-height:62px}nav svg{width:28px;height:28px}
 .btnb,.btng,.bb{min-height:48px;font-size:16px}
 .opt{min-height:56px;font-size:17px}
 .li{min-height:62px;font-size:17px}
+
+/* ===== GALLEON CLUB · TEMA MODERNO ===== */
+:root{--blu:#C99A3A;--blu2:#FFF4DC;--gr:#F1EFEA;--line:#ECE9E2;--txt:#141A24;--mute:#7C8392;--ink:#0F1B2D;--ink2:#1A2B45;--gold:#E8BD5B}
+html,body{background:#F6F5F1!important;font-family:"Plus Jakarta Sans",Nunito,system-ui,sans-serif!important}
+#top{background:linear-gradient(160deg,var(--ink2),var(--ink))!important;color:#fff;box-shadow:0 6px 20px rgba(15,27,45,.25);border-radius:0 0 22px 22px;padding-bottom:6px}
+#top .ic{color:#fff}#top .ic svg{fill:currentColor}
+.tb{padding:12px 10px 8px!important}
+.day{background:rgba(255,255,255,.08)!important;color:#C9D3E2;border:1px solid rgba(255,255,255,.08);height:62px!important;flex-basis:52px!important;border-radius:16px!important}
+.day b,.day span{color:inherit}.day.on{background:linear-gradient(135deg,var(--gold),#F5D27E)!important;color:var(--ink)!important;box-shadow:0 6px 16px rgba(232,189,91,.4);border-color:transparent}
+.day small{color:#FF8A8D!important}
+.stabs{border:0!important;gap:6px;padding:6px 10px 4px}.stabs button{border-radius:12px!important;border:0!important;color:#C9D3E2!important;padding:9px 12px!important;font-weight:700}
+.stabs button.on{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.tools{padding:12px 12px 6px!important}
+.turno{background:#fff!important;border-radius:22px;box-shadow:0 2px 8px rgba(15,27,45,.06);padding:4px}
+.turno button.on{background:var(--ink)!important;color:#fff!important}
+.cap .tot{color:#D6453D!important}
+.banner{background:linear-gradient(90deg,#FFE3A1,#F8CF74)!important;border-radius:16px;margin:10px 12px;box-shadow:0 4px 14px rgba(232,189,91,.35)}
+.lista{gap:10px;padding:6px 12px 110px}
+.sw{border:0!important;border-radius:18px;box-shadow:0 3px 12px rgba(15,27,45,.07);background:#fff}
+.pc{border-radius:18px;padding:16px 14px 16px 22px!important}
+.pc::before{width:6px!important;top:12px!important;bottom:12px!important;left:8px!important;border-radius:6px}
+.nm{font-size:19px!important;letter-spacing:-.2px}
+.sub{font-size:14px!important;color:var(--mute)!important}
+.sc{border-radius:20px!important;padding:5px 12px!important;font-size:13px!important}
+.vis{border-radius:12px!important}
+nav{background:rgba(15,27,45,.96)!important;backdrop-filter:blur(10px);border:0!important;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(15,27,45,.25);padding-top:4px}
+nav button{color:#8D9AB0!important;font-weight:600}nav button.on{color:var(--gold)!important}
+nav button[data-n="nuovo"]{color:var(--ink)!important}
+nav button[data-n="nuovo"] svg{width:58px!important;height:58px!important;margin-top:-30px;background:linear-gradient(135deg,var(--gold),#F5D27E);border-radius:50%;padding:12px;fill:var(--ink);box-shadow:0 8px 20px rgba(232,189,91,.5);border:4px solid #F6F5F1}
+nav button[data-n="nuovo"]{color:#C9D3E2!important}
+.btnb,.bb{background:var(--ink)!important;color:#fff!important;border-radius:14px!important}
+.btng{border-radius:14px!important}
+.dlg{background:#fff!important;border-radius:24px!important;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.bs{border-radius:24px 24px 0 0!important}
+.opt{border-radius:14px!important}
+.full{background:#F6F5F1!important}.fh{background:linear-gradient(160deg,var(--ink2),var(--ink));color:#fff;padding:14px 10px!important}.fh .ic{color:#fff}.fh .ic svg{fill:currentColor;stroke:currentColor}
+.fcard{background:linear-gradient(135deg,var(--ink2),var(--ink))!important;color:#fff!important;border-radius:20px!important}.fcard a{color:var(--gold)}
+.cnt div{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(15,27,45,.05)}
+.li{background:#fff;border-radius:14px;margin:6px 0;box-shadow:0 2px 8px rgba(15,27,45,.05)}
+.ch.on{background:var(--ink)!important;color:#fff!important}
+.tagc{border-radius:10px!important}
+.toast{background:var(--ink)!important;border-radius:16px!important}
+.drawer{background:#fff;border-radius:0 24px 24px 0}
+#login{background:radial-gradient(900px 500px at 50% -10%,#24406B,var(--ink2) 45%,var(--ink))!important}
+#login form{background:#fff;border-radius:24px;padding:30px 24px;box-shadow:0 20px 50px rgba(0,0,0,.4)}#login h1{color:var(--ink)!important}
 </style>
-<script src="ambiente.js"></script></head>
+<script src="ambiente.js"></script><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></head>
 <body>
 <div id="login" class="hidden"><form id="loginForm"><h1>⚓ GALLEON CLUB</h1><div style="text-align:center;color:var(--mute)">The Galleon Pub &amp; Pizzeria</div>
 <input class="fi" id="lem" type="email" placeholder="Email" autocomplete="username" required><input class="fi" id="lpw" type="password" placeholder="Password" autocomplete="current-password" required>
