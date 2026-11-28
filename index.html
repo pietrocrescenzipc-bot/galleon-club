@@ -388,7 +388,7 @@ function editSeg(x){x=x||{nome:"",mkt:"si",prof:"",tag:"",prov:"",att:"",gg:RET.
 }
 
 /* ---------- PROMOZIONI ---------- */
-const linkPromo=(id,c)=>{const u=new URL(S.cfg.urlCoupon||"https://pietrocrescenzipc-bot.github.io/penelope/coupon.html");u.searchParams.set("p",id);if(c){u.searchParams.set("n",c.nome||"");u.searchParams.set("t",telNorm(c.telefono));u.searchParams.set("f","invio");}return u.href;};
+const linkPromo=(id,c)=>{const u=new URL("promo.html",location.href.split("#")[0]);u.searchParams.set("p",id);if(c){u.searchParams.set("n",c.nome||"");u.searchParams.set("t",telNorm(c.telefono));u.searchParams.set("f","invio");}return u.href;};
 P.promo=async()=>{
  const s=await getDocs(collection(db,"promo")).catch(()=>null);const L=(s?s.docs.map(d=>({id:d.id,...d.data()})):[]).sort((a,b)=>String(b.creata||"").localeCompare(String(a.creata||"")));
  const stato=p=>p.attiva===false?["disattivata","b-g"]:p.al&&p.al<oggi()?["scaduta","b-g"]:p.dal&&p.dal>oggi()?["programmata","b-w"]:["attiva","b-ok"];
@@ -401,6 +401,9 @@ P.promo=async()=>{
  if($("#pN"))$("#pN").onclick=()=>edPromo(null);
  const sp=sessionStorage.getItem("segPromo");if(sp&&isAdmin()){sessionStorage.removeItem("segPromo");edPromo(null,JSON.parse(sp));}
 };
+let IMG=null;
+function comprimi(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(1080,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(im,0,0,W,H);
+ let q=.8,u=c.toDataURL("image/jpeg",q);while(u.length>650000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q);}if(u.length>900000)return ko(new Error("troppo grande"));ok(u);};im.onerror=ko;im.src=r.result;};r.onerror=ko;r.readAsDataURL(file);});}
 function edPromo(p,seg){
  const ro=!isAdmin(),GG=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
  p=p||{titolo:"",descrizione:"",testo:"Ciao @@nome@@! 🎉 Solo per te: … Ritira il coupon 👉 @@link@@",dal:oggi(),al:addG(oggi(),14),giorni:[0,1,2,3,4,5,6],minPersone:1,giorniValidita:null,attiva:true,seg:seg||{nome:"Tutti con consenso marketing",mkt:"si"}};
@@ -411,6 +414,18 @@ function edPromo(p,seg){
  <div class="grid g3"><div><label class="l">Dal</label><input class="f" type="date" id="pDa" value="${esc(p.dal||"")}"></div><div><label class="l">Al</label><input class="f" type="date" id="pAl" value="${esc(p.al||"")}"></div><div><label class="l">Minimo persone</label><input class="f" type="number" min="1" id="pM" value="${esc(p.minPersone||1)}"></div></div>
  <label class="l">Giorni validi</label><div class="chips" style="margin:0">${[1,2,3,4,5,6,0].map(g=>`<label class="chip"><input type="checkbox" data-g="${g}" ${(p.giorni||[]).includes(g)?"checked":""}> ${GG[g]}</label>`).join("")}</div>
  <div class="grid g2"><div><label class="l">Scade N giorni dopo il download</label><input class="f" type="number" min="1" id="pV" value="${esc(p.giorniValidita||"")}"></div><div><label class="l">Stato</label><select class="f" id="pS"><option value="1">Attiva</option><option value="0" ${p.attiva===false?"selected":""}>Disattivata</option></select></div></div>
+ <div class="sez">📱 Pagina che vede il cliente</div>
+ <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div id="pImgV" style="width:160px;height:110px;border-radius:12px;background:#F1F1EE center/cover no-repeat;${p.img?`background-image:url('${p.img}')`:""};display:grid;place-items:center;color:var(--mute);font-size:13px">${p.img?"":"nessuna immagine"}</div>
+  <div><label class="btn ghost sm" style="cursor:pointer;display:inline-block">🖼 Carica immagine<input type="file" id="pImg" accept="image/*" hidden></label> <button type="button" class="btn ghost sm" id="pImgX">Togli</button><div class="muted" style="margin-top:6px">JPG o PNG, verticale o quadrata. La ridimensiono io.</div></div></div>
+ <div class="grid g2"><div><label class="l">Scritta sopra il titolo</label><input class="f" id="gE" value="${esc(p.pagina?.etichetta||"PROMO RISERVATA")}"></div><div><label class="l">Invito sopra il modulo</label><input class="f" id="gI" value="${esc(p.pagina?.invito||"Compila e ricevi la tua promo")}"></div></div>
+ <div class="grid g3">${[["cognome","Cognome"],["email","Email"],["nascita","Data di nascita"]].map(([k,t])=>{const v=p.pagina?.campi?.[k]||(k==="email"?"facoltativo":"no");return `<div><label class="l">${t}</label><select class="f" data-cp="${k}">${[["no","Non chiedere"],["facoltativo","Facoltativo"],["obbligatorio","Obbligatorio"]].map(([o,n])=>`<option value="${o}" ${v===o?"selected":""}>${n}</option>`).join("")}</select></div>`;}).join("")}</div>
+ <div class="grid g2"><div><label class="l">Testo del pulsante</label><input class="f" id="gB" value="${esc(p.pagina?.pulsante||"Scarica la promo")}"></div><div><label class="l">Colore del pulsante</label><input class="f" type="color" id="gK" value="${esc(p.pagina?.colore||"#1F9D63")}" style="height:50px;padding:4px"></div></div>
+ <label class="l">Consenso marketing (testo)</label><input class="f" id="gM" value="${esc(p.pagina?.testoMarketing||"Voglio ricevere offerte e novità del The Galleon via WhatsApp, SMS o email (facoltativo).")}">
+ <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="gPf" ${p.pagina?.chiediProfilazione!==false?"checked":""}> Chiedi anche il consenso alla profilazione</label>
+ <label class="l">Messaggio dopo la compilazione (sulla pagina)</label><textarea class="f" id="gC" style="min-height:60px">${esc(p.pagina?.conferma||"Fatto @@nome@@! La promo è tua 🎉\nMostra questo QR al personale quando vieni al The Galleon.")}</textarea>
+ <label class="l">Messaggio che riceve su WhatsApp / email</label><textarea class="f" id="gW" style="min-height:70px">${esc(p.pagina?.messaggio||"Ciao @@nome@@! 🎉 Ecco la tua promo “@@titolo@@” del The Galleon, valida fino al @@scadenza@@. Mostra il QR in cassa: @@link@@ (codice @@codice@@)")}</textarea>
+ <div class="grid g2"><div><label class="l">Oggetto email</label><input class="f" id="gO" value="${esc(p.pagina?.oggetto||"La tua promo @@titolo@@")}"></div><div style="display:flex;align-items:flex-end"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="gPr" ${p.pagina?.prenota!==false?"checked":""}> Mostra "Prenota il tavolo"</label></div></div>
+ <div class="muted">Puoi usare @@nome@@, @@cognome@@, @@titolo@@, @@scadenza@@, @@link@@, @@codice@@.</div>
  <div class="sez">Destinatari e messaggio</div><div class="card" style="background:#FAF8F3;padding:12px"><b>${esc(sg.nome)}</b><div class="muted">${esc(segDesc(sg))}</div><div id="pC" style="margin-top:4px;font-weight:700">…</div></div>
  <label class="l">Messaggio (scrivi @@nome@@ e @@link@@ dove vuoi il nome e il link)</label><textarea class="f" id="pX">${esc(p.testo||"")}</textarea>
  <div class="sez">⏰ Avvisi automatici sul coupon</div>
@@ -421,11 +436,14 @@ function edPromo(p,seg){
  <label class="l">Oggetto dell'email</label><input class="f" id="aO" value="${esc(p.avvisoOggetto||"Il tuo coupon @@titolo@@ del The Galleon")}">
  <div class="muted">Gli avvisi partono su <b>WhatsApp</b> e, se il cliente ha l'email, anche per <b>email</b>. Scrivi <b>@@nome@@</b>, <b>@@cognome@@</b>, <b>@@titolo@@</b>, <b>@@scadenza@@</b>, <b>@@link@@</b> dove vuoi i dati del cliente. Il messaggio dopo la scadenza parte solo a chi ha dato il consenso marketing.</div></fieldset>
  ${p.id&&!ro?`<div class="sez">📣 Da avvisare oggi</div><div id="aL" class="muted">Calcolo…</div>`:""}
- ${p.id?`<label class="l">Link pubblico della promo</label><div style="display:flex;gap:8px"><input class="f" readonly value="${esc(linkPromo(p.id))}"><button class="btn ghost sm" id="pL">Copia</button></div>`:""}
+ ${p.id?`<label class="l">Link pubblico della promo</label><div style="display:flex;gap:8px"><input class="f" readonly value="${esc(linkPromo(p.id))}"><button class="btn ghost sm" id="pL">Copia</button><a class="btn ghost sm" style="text-decoration:none" target="_blank" href="${esc(linkPromo(p.id))}">👁 Anteprima</a></div>`:""}
  ${p.id&&!ro?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" id="pE">⬇ Elenco con link personali</button><button class="btn red sm" id="pR">Elimina</button></div><div class="muted" style="margin-top:6px">L'invio automatico via WhatsApp/email arriva con il prossimo modulo; intanto l'elenco contiene il messaggio già personalizzato per ogni cliente.</div>`:""}`,
- ro?null:async ov=>{const g=s=>ov.querySelector(s).value.trim();const d={titolo:g("#pT"),descrizione:g("#pD"),testo:ov.querySelector("#pX").value,dal:g("#pDa"),al:g("#pAl"),minPersone:Math.max(1,+g("#pM")||1),giorniValidita:+g("#pV")||null,giorni:[...ov.querySelectorAll("[data-g]")].filter(x=>x.checked).map(x=>+x.dataset.g),attiva:g("#pS")==="1",seg:sg,avvisoPrima:{attivo:ov.querySelector("#aP").checked,giorni:Math.max(1,+g("#aG")||3),testo:ov.querySelector("#aT").value},avvisoDopo:{attivo:ov.querySelector("#aD").checked,testo:ov.querySelector("#aU").value},avvisoOggetto:ov.querySelector("#aO").value,gruppoNome:sg.nome,creata:p.creata||oggi(),modificataDa:S.me.nome||""};
+ ro?null:async ov=>{const g=s=>ov.querySelector(s).value.trim();const d={titolo:g("#pT"),descrizione:g("#pD"),testo:ov.querySelector("#pX").value,dal:g("#pDa"),al:g("#pAl"),minPersone:Math.max(1,+g("#pM")||1),giorniValidita:+g("#pV")||null,giorni:[...ov.querySelectorAll("[data-g]")].filter(x=>x.checked).map(x=>+x.dataset.g),attiva:g("#pS")==="1",seg:sg,avvisoPrima:{attivo:ov.querySelector("#aP").checked,giorni:Math.max(1,+g("#aG")||3),testo:ov.querySelector("#aT").value},avvisoDopo:{attivo:ov.querySelector("#aD").checked,testo:ov.querySelector("#aU").value},avvisoOggetto:ov.querySelector("#aO").value,img:IMG,pagina:{etichetta:g("#gE"),invito:g("#gI"),campi:Object.fromEntries([...ov.querySelectorAll("[data-cp]")].map(x=>[x.dataset.cp,x.value])),pulsante:g("#gB")||"Scarica la promo",colore:ov.querySelector("#gK").value,testoMarketing:g("#gM"),chiediProfilazione:ov.querySelector("#gPf").checked,conferma:ov.querySelector("#gC").value,messaggio:ov.querySelector("#gW").value,oggetto:g("#gO"),prenota:ov.querySelector("#gPr").checked},gruppoNome:sg.nome,creata:p.creata||oggi(),modificataDa:S.me.nome||""};
   if(!d.titolo||!d.al||!d.giorni.length){toast("Servono titolo, data di fine e almeno un giorno");return false;}
   if(p.id)await setDoc(doc(db,"promo",p.id),d,{merge:true});else await addDoc(collection(db,"promo"),d);toast("Promo salvata");P.promo();});
+ IMG=p.img||null;
+ if(!ro){ov.querySelector("#pImg").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await comprimi(f);const v=ov.querySelector("#pImgV");v.style.backgroundImage=`url('${IMG}')`;v.textContent="";toast("Immagine pronta: salva la promo");}catch(x){toast("Immagine non valida");}};
+  ov.querySelector("#pImgX").onclick=()=>{IMG=null;const v=ov.querySelector("#pImgV");v.style.backgroundImage="";v.textContent="nessuna immagine";};}
  cnt(segQuery(sg)).then(n=>ov.querySelector("#pC").textContent=n===null?"Serve un indice: esporta il segmento per crearlo":`${fmt(n)} clienti`);
  if(p.id)ov.querySelector("#pL").onclick=()=>{navigator.clipboard?.writeText(linkPromo(p.id));toast("Link copiato");};
  if(p.id&&!ro)avvisiPromo(p,ov);
@@ -435,7 +453,7 @@ function edPromo(p,seg){
 
 
 /* ---------- avvisi coupon: prima e dopo la scadenza ---------- */
-const couponLink=c=>{const u=new URL(S.cfg.urlCoupon||"https://pietrocrescenzipc-bot.github.io/penelope/coupon.html");u.searchParams.set("p",c.promoId);u.searchParams.set("n",c.nome||"");u.searchParams.set("t",telNorm(c.telefono));return u.href;};
+const couponLink=c=>{const u=new URL("promo.html",location.href.split("#")[0]);u.searchParams.set("p",c.promoId);u.searchParams.set("n",c.nome||"");u.searchParams.set("t",telNorm(c.telefono));return u.href;};
 const testoAvviso=(t,c)=>riempi(t,{nome:c.nome||"",cognome:"",titolo:c.titolo||"",scadenza:itD(c.scadenza),link:couponLink(c)});
 async function daAvvisare(p){
  const ap=p.avvisoPrima||{},ad=p.avvisoDopo||{};if(!ap.attivo&&!ad.attivo)return {prima:[],dopo:[]};

@@ -31,3 +31,6 @@
       allow create, update: if isStaff();
       allow delete: if isStaff();
     }
+
+    // Coupon (28/11/2026): campi ammessi alla creazione pubblica da promo.html
+    // hasOnly(['promoId','titolo','nome','cognome','telefono','email','nascita','k','stato','scadenza','fonte','consensi','invio','creatoIl'])
