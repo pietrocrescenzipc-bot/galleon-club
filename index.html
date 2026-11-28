@@ -5,7 +5,7 @@
 <title>Galleon Club · Back office</title><meta name="theme-color" content="#0F1B2D"><link rel="icon" href="icona.svg">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0F1B2D;--ink2:#1A2B45;--gold:#E0B252;--gold2:#F6E7C4;--bg:#F6F5F1;--card:#fff;--txt:#141C2A;--mute:#737B8C;--line:#E9E6DE;--ok:#1F9D63;--okb:#E3F5EC;--ko:#D6453D;--kob:#FBE9E7;--warn:#D98A1B;--warnb:#FDF1DD;--blu:#2E63E6;--blub:#E8EEFD}
+:root{--ink:#0F1B2D;--ink2:#1A2B45;--gold:#E0B252;--gold2:#F6E7C4;--bg:#F7F7F5;--card:#fff;--txt:#151A23;--mute:#6E7584;--line:#E8E8E4;--ok:#1F9D63;--okb:#E3F5EC;--ko:#D6453D;--kob:#FBE9E7;--warn:#D98A1B;--warnb:#FDF1DD;--blu:#2E63E6;--blub:#E8EEFD}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}.hidden{display:none!important}a{color:var(--blu)}
 #app{display:flex;min-height:100vh}
@@ -16,9 +16,14 @@ nav button{display:flex;align-items:center;gap:12px;border:0;background:none;col
 nav button:hover{background:#ffffff0d}nav button.on{background:var(--ink2);color:#fff;box-shadow:inset 3px 0 var(--gold)}
 nav .n{margin-left:auto;background:var(--ko);color:#fff;border-radius:9px;font-size:11px;padding:1px 7px}
 nav .me{margin-top:auto;padding:12px;border-top:1px solid #ffffff14;font-size:14.5px}nav .me b{color:#fff;display:block}nav .me button{padding:6px 0;font-size:12.5px}
-main{flex:1;min-width:0;padding:30px 38px 80px;max-width:1500px}
+main{flex:1;min-width:0;padding:22px 38px 80px;max-width:1500px}
+#qs{position:relative;margin:0 0 22px}#qs input{width:100%;border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px 48px;font-size:17px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%2720%27 fill=%27none%27 stroke=%27%236E7584%27 stroke-width=%272%27%3E%3Ccircle cx=%279%27 cy=%279%27 r=%277%27/%3E%3Cpath d=%27M14 14l5 5%27/%3E%3C/svg%3E") 16px center no-repeat}#qs input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+#qs kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#F1F1EE;border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mute)}
+#qsR{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(16,24,40,.12);z-index:25;max-height:420px;overflow:auto}#qsR div{padding:12px 18px;cursor:pointer;display:flex;gap:12px;align-items:center}#qsR div:hover,#qsR div.on{background:#FBF6EA}
+.cbar{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:12px}.cbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute)}.cbar i{display:block;width:100%;background:var(--gold);border-radius:6px 6px 0 0;min-height:3px}.cbar div.oggi i{background:var(--ink)}
+.st-row{display:grid;grid-template-columns:70px 1fr 70px 90px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #F0F0EC}.st-row:last-child{border:0}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.hd h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.3px}.hd .sp{flex:1}.hd .sub{color:var(--mute);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}.card h3{font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(16,24,40,.04)}.card h3{font-size:19px}
 .grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 .kpi small{color:var(--mute);font-weight:600;font-size:15px;display:block}.kpi b{display:block;font-size:38px;font-weight:800;margin:4px 0 0;letter-spacing:-.5px}.kpi i{font-style:normal;font-size:14px;color:var(--mute)}
 .btn{border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:700;background:var(--ink);color:#fff;white-space:nowrap}.btn.gold{background:var(--gold);color:var(--ink)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--txt)}.btn.red{background:var(--ko)}.btn.ok{background:var(--ok)}.btn.sm{padding:9px 14px;font-size:15px;border-radius:10px}.btn:disabled{opacity:.45;cursor:default}
@@ -50,7 +55,7 @@ tr.cl:hover td{background:#FBFAF6;cursor:pointer}tr.sel td{background:#FFF7E6}
 </head>
 <body>
 <div id="login" class="hidden"><form id="lf"><div style="text-align:center"><div style="font-size:30px">⚓</div><h2 style="margin:4px 0 0">Galleon Club</h2><div class="muted">The Galleon Pub &amp; Pizzeria</div></div><input class="f" id="lem" type="email" placeholder="Email" required autocomplete="username"><input class="f" id="lpw" type="password" placeholder="Password" required autocomplete="current-password"><button class="btn gold">Entra</button><div id="lerr" style="color:var(--ko);text-align:center;font-weight:600;font-size:15px"></div></form></div>
-<div id="app" class="hidden"><nav id="nav"></nav><main id="main"></main></div>
+<div id="app" class="hidden"><nav id="nav"></nav><div style="flex:1;min-width:0"><div style="padding:22px 38px 0;max-width:1500px"><div id="qs"><input id="qsI" placeholder="Cerca un cliente per nome o telefono…" autocomplete="off"><kbd>Ctrl K</kbd><div id="qsR" class="hidden"></div></div></div><main id="main" style="padding-top:0"></main></div></div>
 <div id="root"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -109,15 +114,38 @@ onAuthStateChanged(auth,async u=>{
 });
 const P={};
 
+
+/* ---------- RICERCA RAPIDA ---------- */
+(()=>{const I=$("#qsI"),Rr=$("#qsR");let L=[],sel=0,t;
+ const apri=id=>{Rr.classList.add("hidden");I.value="";CF.cur=id;CF.q="";if(PAG==="clienti")scheda(id);else vai("clienti");};
+ const draw=()=>{Rr.classList.toggle("hidden",!L.length);Rr.innerHTML=L.map((x,i)=>`<div class="${i===sel?"on":""}" data-q="${x.id}"><div class="av" style="width:34px;height:34px;flex-basis:34px;font-size:13px">${iniz(x.nome)}</div><div><b>${esc(x.nome)}</b><div class="muted">${esc(x.tel||"")}</div></div></div>`).join("");Rr.querySelectorAll("[data-q]").forEach(d=>d.onmousedown=()=>apri(d.dataset.q));};
+ I.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const q=I.value.trim();if(q.length<2){L=[];draw();return;}L=(await cerca(q)).slice(0,8);sel=0;draw();},150);};
+ I.onkeydown=e=>{if(e.key==="ArrowDown"){sel=Math.min(L.length-1,sel+1);draw();e.preventDefault();}if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);draw();e.preventDefault();}if(e.key==="Enter"&&L[sel])apri(L[sel].id);if(e.key==="Escape"){L=[];draw();I.blur();}};
+ I.onblur=()=>setTimeout(()=>Rr.classList.add("hidden"),150);
+ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();I.focus();}});
+})();
+
 /* ---------- PANORAMICA ---------- */
 P.home=async()=>{
  const g=fa(RET.inattivoGg);
  $("#main").innerHTML=`<div class="hd"><h1>Ciao ${esc((S.me.nome||"").split(" ")[0])} 👋</h1><span class="sp"></span><span class="sub">${new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</span></div>
+ <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">🌙 Stasera</h3><a class="btn ghost sm" style="text-decoration:none" href="sala.html" target="_blank">Apri la sala →</a></div><div class="grid g4" id="s1" style="margin-top:12px"></div><div class="grid g2" style="margin-top:6px"><div><div class="sez">Da tenere d'occhio</div><div id="s2" class="muted">…</div></div><div><div class="sez">Prenotazioni ultime 2 settimane</div><div id="s3" class="cbar"></div></div></div></div>
  <div class="grid g4" id="k1">${["Clienti in archivio","Consenso marketing","Attivi ultimi "+RET.inattivoGg+" gg","Nuovi ultimi 30 gg"].map(t=>`<div class="card kpi"><small>${t}</small><b>…</b><i>&nbsp;</i></div>`).join("")}</div>
  <div class="grid g2" style="margin-top:14px"><div class="card"><h3 style="margin:0 0 4px">Salute del database</h3><div class="muted">Quanto è completo e utilizzabile il tuo archivio</div><div id="k2" style="margin-top:12px">…</div></div>
  <div class="card"><h3 style="margin:0 0 4px">Promo con QR – ultimi 30 giorni</h3><div class="muted">Coupon scaricati e usati in sala</div><div id="k3" style="margin-top:12px">…</div></div></div>
  <div class="card" style="margin-top:14px"><div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">⭐ Fidelity</h3><button class="btn ghost sm" onclick="location.hash='fidelity'">Apri →</button></div><div class="grid g4" id="k5" style="margin-top:12px"></div><div class="grid g2" style="margin-top:14px"><div><div class="sez" style="margin-top:0">Top 5 per punti</div><div id="k6" class="muted">…</div></div><div><div class="sez" style="margin-top:0">Premi da ritirare</div><div id="k7" class="muted">…</div></div></div></div>
  <div class="card" style="margin-top:14px" id="k4"></div>`;
+ (async()=>{try{const oggiS=oggi(),ps=(await getDocs(query(collection(db,"prenotazioni"),where("data","==",oggiS)))).docs.map(d=>({id:d.id,...d.data()})).filter(p=>!["annullata","rifiutata","noshow"].includes(p.stato));
+   const cop=ps.reduce((a,p)=>a+(+p.persone||0),0),arr=ps.filter(p=>p.stato==="arrivato"),rich=ps.filter(p=>p.stato==="richiesta").length;
+   const ids=[...new Set(ps.map(p=>p.clienteId).filter(Boolean))].slice(0,80),CL=new Map();await Promise.all(ids.map(async id=>{const d=await getDoc(doc(db,"clienti",id)).catch(()=>null);if(d?.exists())CL.set(id,d.data());}));
+   const minP=PREMI()[0]?.punti||100,mmdd=oggiS.slice(5),ALL=/allerg|celiac|intoller|glutine|lattosio/i;
+   const ev=ps.map(p=>{const c=CL.get(p.clienteId)||{},i=[];if((c.tags||[]).includes("VIP"))i.push("⭐ VIP");if(c.dataNascita&&c.dataNascita.slice(5)===mmdd||/compleann/i.test((p.note||"")+(p.causale||"")))i.push("🎂 compleanno");if((c.puntiFidelity||0)>=minP)i.push("🎁 premio");if(ALL.test((p.note||"")+" "+(c.note||"")))i.push("⚠️ allergie");if((c.presenze||0)===0&&!p.walkin)i.push("🆕 prima volta");return {p,i};}).filter(x=>x.i.length).sort((a,b)=>String(a.p.ora).localeCompare(String(b.p.ora)));
+   $("#s1").innerHTML=[["Prenotazioni",ps.length],["Coperti",cop],["Già arrivati",arr.length],["Richieste web da gestire",rich]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${fmt(v)}</b></div>`).join("");
+   $("#s2").innerHTML=ev.length?ev.map(({p,i})=>`<div class="st-row"><b>${esc(p.ora||"")}</b><span style="color:var(--txt)"><b>${esc(p.nome||"")}</b><br><span class="muted">${i.join(" · ")}</span></span><span>👥 ${p.persone||"?"}</span><span class="muted">${esc(p.tavolo||"—")}</span></div>`).join(""):"Nessun VIP, compleanno, premio o allergia segnalati stasera.";
+   const da=fa(13),pp=(await getDocs(query(collection(db,"prenotazioni"),where("data",">=",da)))).docs.map(d=>d.data()).filter(p=>p.data<=oggiS&&!["annullata","rifiutata"].includes(p.stato));
+   const giorni=[...Array(14)].map((_,i)=>addG(da,i)),cnt2=giorni.map(g=>pp.filter(p=>p.data===g).reduce((a,p)=>a+(+p.persone||0),0)),mx=Math.max(1,...cnt2),GGs=["D","L","M","M","G","V","S"];
+   $("#s3").innerHTML=giorni.map((g,i)=>`<div class="${g===oggiS?"oggi":""}" title="${itD(g)}: ${cnt2[i]} coperti"><span style="font-weight:700;color:var(--txt)">${cnt2[i]||""}</span><i style="height:${Math.round(cnt2[i]/mx*100)}%"></i>${GGs[new Date(g+"T12:00").getDay()]}</div>`).join("");
+  }catch(e){$("#s2").innerHTML=idxLink(e);}})();
  const tot=await cnt(C())||0;
  const [mkt,att,nuovi,prof,email,mai]=await Promise.all([cnt(query(C(),where("consensi.marketing","==",true))),cnt(query(C(),where("ultimaPresenza",">=",g))),cnt(query(C(),where("dataRegistrazione",">=",fa(30)))),cnt(query(C(),where("consensi.profilazione","==",true))),cnt(query(C(),where("email",">","")) ),cnt(query(C(),where("presenze","==",0)))]);
  const pc=n=>tot&&n!==null?Math.round(n/tot*100):0;

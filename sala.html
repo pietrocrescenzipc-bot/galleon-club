@@ -70,6 +70,9 @@ aside{background:#fff;border-right:1px solid var(--line);display:flex;flex-direc
 .bk .warn{color:var(--red);font-weight:800}
 .drop.over{outline:3px dashed var(--gold);outline-offset:-3px}
 /* galleon club */
+.tav.dim{opacity:.28}
+.tav .tico{position:absolute;top:-12px;right:-6px;z-index:3;font-size:20px;line-height:1;background:#fff;border-radius:12px;padding:2px 4px;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none}
+
 .svrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:-2px 0 10px}.svrow .btn{min-height:46px;font-size:14px;padding:0 6px}
 .svb{color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800}
 .sc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.sc-stats div{background:#F1F2F4;border-radius:12px;padding:10px}.sc-stats b{display:block;font-size:22px}.sc-stats span{font-size:12px;color:var(--mute)}
@@ -242,7 +245,7 @@ const MSG={conferma:"Ciao {nome}! La tua prenotazione al {locale} è confermata:
 const fill=(t,o)=>String(t||"").replace(/\{(\w+)\}/g,(_,k)=>(k==="locale"?S.cfg.nomeLocale||"The Galleon":o[k])??"");
 const PAL=["#8BC34A","#F5A000","#7A1F8C","#2F80ED","#E5484D","#1EC8F0","#6D4C41"];
 
-const S={cfg:{},sale:[],data:iso(new Date()),tab:"lista",vista:"agenda",turno:"tutti",sala:"",filtroSala:"",cerca:"",ptab:"da",chiuse:false,edit:false,slot:null,
+const S={zona:(()=>{try{return localStorage.getItem("gc_zona")||"";}catch(e){return "";}})(),cfg:{},sale:[],data:iso(new Date()),tab:"lista",vista:"agenda",turno:"tutti",sala:"",filtroSala:"",cerca:"",ptab:"da",chiuse:false,edit:false,slot:null,
   tav:[],pren:[],cli:new Map(),rich:[],me:null,u2:null,mese:null,mc:{}};
 const colSala=s=>S.cfg.salaColori?.[s]||PAL[Math.max(0,S.sale.indexOf(s))%PAL.length];
 const tavDi=p=>p.tavoli&&p.tavoli.length?p.tavoli:(p.tavolo?String(p.tavolo).split(" + ").filter(Boolean):[]);
@@ -337,7 +340,9 @@ function drawTools(){
    <input id="cerca" placeholder="Cerca…" value="${esc(S.cerca)}">
    <div class="seg">${[["pranzo","☀️"],["cena","🌙"],["tutti","☀️🌙"]].map(([k,i])=>`<button class="${S.turno===k?"on":""}" data-tu="${k}" title="${k}">${i}${n(k)?`<small>${n(k)}</small>`:""}</button>`).join("")}</div>
    <div class="caps"><b><span class="${pax>cap?"r":""}">${pax}</span>/${cap}</b>${chips}</div>
+   ${zone().length?`<div class="seg">${[["","Tutte"],...zone().map(z=>[z.id,z.cameriere||z.nome])].map(([k,n])=>`<button class="${(S.zona||"")===k?"on":""}" data-zo="${k}" style="${k?`box-shadow:inset 0 -4px ${zone().find(z=>z.id===k).colore}`:""}">${esc(n)}</button>`).join("")}</div>`:""}
    <button class="ib" id="print" title="Stampa">🖨</button>`;
+  $$("[data-zo]").forEach(b=>b.onclick=()=>{S.zona=b.dataset.zo;try{localStorage.setItem("gc_zona",S.zona);}catch(e){}if(S.tab!=="piantina")S.tab="piantina";draw();});
   $("#tChiuse").onclick=()=>{S.chiuse=!S.chiuse;if(S.tab!=="lista"){S.tab="lista";}S.vista="agenda";draw();};
   $("#cerca").oninput=e=>{S.cerca=e.target.value;const p=e.target.selectionStart;draw();const c=$("#cerca");c.focus();c.setSelectionRange(p,p);};
   $$("[data-tu]").forEach(b=>b.onclick=()=>{S.turno=b.dataset.tu;draw();});
@@ -416,12 +421,14 @@ function statoTav(t){
   const bot=as.length?(as.length===1?"var(--y1)":as.length===2?"var(--y2)":"var(--y3)"):null;
   const bg=top&&bot?`linear-gradient(${top} 50%,${bot} 50%)`:top||bot||(sp?"repeating-linear-gradient(45deg,#C9CED6 0 8px,#E3E6EB 8px 16px)":"#fff");
   const od=oggi()&&arr.some(p=>adesso()>mi(p.ora)+durata(p));
-  return {ps,bg,n:ps.length,od,sp,mins,sv:arr.length?sv:null};
+  const nx=as.slice().sort((a,b)=>String(a.ora).localeCompare(String(b.ora)))[0]||null;
+  const ico=[...new Set(ps.flatMap(iconeP))];
+  return {ps,bg,n:ps.length,od,sp,mins,sv:arr.length?sv:null,nx,ico};
 }
-function tavHTML(t){ const s=statoTav(t), f=["tondo","rombo"].includes(t.forma)?t.forma:"";
-  return `<div class="tav ${f}" data-t="${t.id}" style="left:${t.x||0}%;top:${t.y||0}%;width:${t.w||8}%;height:${t.h||11}%">
-   <div class="tb" style="background:${s.bg}"></div>${s.n>=3?`<span class="nb">${s.n}</span>`:""}${s.od?'<span class="od" title="Tempo superato"></span>':""}
-   <div class="lb" style="${s.sv?"color:#fff":""}"><b>${esc(t.nome)}</b><small>${s.mins!==null&&s.mins!==undefined&&s.sv?`⏱ ${s.mins}'`:s.sp?"🧹":`Pax ${esc(t.postiMin?t.postiMin+"-":"")}${esc(t.posti||"")}`}</small></div></div>`; }
+function tavHTML(t){ const s=statoTav(t), f=["tondo","rombo"].includes(t.forma)?t.forma:"", z=zonaDi(t), dim=S.zona&&(!z||z.id!==S.zona);
+  return `<div class="tav ${f}${dim?" dim":""}" data-t="${t.id}" style="left:${t.x||0}%;top:${t.y||0}%;width:${t.w||8}%;height:${t.h||11}%">
+   <div class="tb" style="background:${s.bg};${z?`border-color:${z.colore};border-width:4px`:""}"></div>${s.ico.length?`<span class="tico">${s.ico.join("")}</span>`:""}${s.n>=3?`<span class="nb">${s.n}</span>`:""}${s.od?'<span class="od" title="Tempo superato"></span>':""}
+   <div class="lb" style="${s.sv?"color:#fff":""}"><b>${esc(t.nome)}</b><small>${s.mins!==null&&s.mins!==undefined&&s.sv?`⏱ ${s.mins}'`:s.sp?"🧹":s.nx?`⏰ ${esc(s.nx.ora||"")} ${esc(String(s.nx.nome||"").split(" ").slice(-1)[0].slice(0,9))}`:`Pax ${esc(t.postiMin?t.postiMin+"-":"")}${esc(t.posti||"")}`}</small></div></div>`; }
 function vPiantina(m){
   const pn=pannello(); m.className="main side";
   const tv=S.tav.filter(t=>t.sala===S.sala).sort(ordNome);
@@ -430,20 +437,21 @@ function vPiantina(m){
    <div class="legend"><span><i style="background:#fff"></i>Libero</span><span><i style="background:var(--y1)"></i>1 prenotazione</span><span><i style="background:var(--y2)"></i>2</span><span><i style="background:var(--y3)"></i>3 o più</span><span><i style="background:var(--blue)"></i>Seduti</span><span><i style="background:#7C5CFF"></i>Ordinato</span><span><i style="background:#F08A24"></i>Al conto</span><span><i style="background:repeating-linear-gradient(45deg,#C9CED6 0 4px,#E3E6EB 4px 8px)"></i>Da sparecchiare</span><span><i style="background:var(--red);border-radius:50%"></i>Tempo superato</span></div></div>`;
   legaPannello();
   $$(".tav").forEach(el=>{const t=S.tav.find(x=>x.id===el.dataset.t); if(S.edit) dragTable(el,t); else el.onclick=()=>menuTavolo(t);});
-  if(S.edit){ $("#editbar").innerHTML=`<button class="btn gold" id="addT">+ Aggiungi tavolo</button><button class="btn light" id="addS">+ Nuova sala</button><button class="btn light" id="renS">Rinomina sala</button>${S.sale.length>1?`<button class="btn light" id="delS">Elimina sala</button>`:""}<span class="muted">Trascina i tavoli per spostarli; toccali per modificarli.</span>`;
-    $("#addT").onclick=()=>editTavolo(null);$("#addS").onclick=nuovaSala;$("#renS").onclick=rinominaSala;if($("#delS"))$("#delS").onclick=eliminaSala; }
+  if(S.edit){ $("#editbar").innerHTML=`<button class="btn gold" id="addT">+ Aggiungi tavolo</button><button class="btn light" id="addS">+ Nuova sala</button><button class="btn light" id="zon">🎨 Zone camerieri</button><button class="btn light" id="renS">Rinomina sala</button>${S.sale.length>1?`<button class="btn light" id="delS">Elimina sala</button>`:""}<span class="muted">Trascina i tavoli per spostarli; toccali per modificarli.</span>`;
+    $("#addT").onclick=()=>editTavolo(null);$("#zon").onclick=gestisciZone;$("#addS").onclick=nuovaSala;$("#renS").onclick=rinominaSala;if($("#delS"))$("#delS").onclick=eliminaSala; }
 }
 function menuTavolo(t){ const {ps}=statoTav(t), dopo=S.pren.filter(p=>p.stato==="arrivato"&&p.liberato&&tavDi(p).includes(t.nome));
   const ln=p=>{const late=oggi()&&p.stato==="arrivato"?adesso()-(mi(p.ora)+durata(p)):-1;
     const m=p.stato==="arrivato"?minDa(p.arrivatoIl):null,sv=p.servizio||"seduti";
     return `<div class="ln"><b data-sc="${p.id}" style="text-decoration:underline;cursor:pointer">${esc(p.nome||"—")}${p.walkin?" · walk-in":""}</b><span>🕑 ${esc(p.ora||"")}${m!==null?` · ⏱ ${m}'`:""}${late>0?` <span class="late">-${late} min</span>`:""}</span><span>👥 ${esc(p.persone)}</span>${p.stato==="arrivato"?`<span class="svb" style="background:${SERV[sv][1]}">${SERV[sv][0]}</span>`:`<button class="ic" data-arr="${p.id}" title="Arrivati">✅</button>`}<button class="ic" data-ge="${p.id}">⚙️</button></div>
-    ${p.stato==="arrivato"?`<div class="svrow"><button class="btn light" data-sv="ordinato" data-p="${p.id}">🍽 Ordinato</button><button class="btn light" data-sv="conto" data-p="${p.id}">💶 Conto</button><button class="btn light" data-lib="${p.id}">🧹 Libera</button><button class="btn light" data-sc="${p.id}">⭐ Cliente</button></div>`:""}`;};
+    ${p.stato==="arrivato"?`<div class="svrow"><button class="btn light" data-sv="ordinato" data-p="${p.id}">🍽 Ordinato</button><button class="btn light" data-sv="conto" data-p="${p.id}">💶 Conto</button><button class="btn light" data-lib="${p.id}">🧹 Libera</button><button class="btn light" data-sc="${p.id}">⭐ Cliente</button><button class="btn light" data-mv="${p.id}" data-m="sposta">↔ Sposta</button><button class="btn light" data-mv="${p.id}" data-m="unisci">➕ Unisci tavolo</button></div>`:`<div class="svrow" style="grid-template-columns:1fr 1fr"><button class="btn light" data-mv="${p.id}" data-m="sposta">↔ Sposta</button><button class="btn light" data-mv="${p.id}" data-m="unisci">➕ Unisci tavolo</button></div>`}`;};
   sheet(`Tavolo ${t.nome} · ${t.postiMin?t.postiMin+"-":""}${t.posti||"?"} posti`,`<button class="btn green" id="wk">Nuovo walk-in +</button>${ps.map(ln).join("")||'<p>Tavolo libero. Trascina qui un nome dal pannello a sinistra.</p>'}${dopo.some(p=>p.daSparecchiare)?`<button class="btn gold" id="pul" style="width:100%;margin-top:8px">✓ Tavolo sparecchiato e pronto</button>`:""}${dopo.length?`<p>Già andati via: ${dopo.map(p=>esc(p.nome)).join(", ")}</p>`:""}${ps.some(p=>p.stato!=="arrivato")?`<button class="btn red" id="tog">Togli le prenotazioni dal tavolo</button>`:""}`);
   $("#wk").onclick=()=>walkin(t);
   $$("[data-lib]").forEach(b=>b.onclick=async()=>{close();await libera(S.pren.find(p=>p.id===b.dataset.lib),t);});
   $$(".sheet [data-sv]").forEach(b=>b.onclick=async()=>{close();await servizio(S.pren.find(p=>p.id===b.dataset.p),b.dataset.sv);});
   $$(".sheet [data-sc]").forEach(b=>b.onclick=()=>{close();schedaCliente(S.pren.find(p=>p.id===b.dataset.sc));});
   if($("#pul"))$("#pul").onclick=()=>{close();pulito(t);};
+  $$(".sheet [data-mv]").forEach(b=>b.onclick=()=>{close();sceltaDest(S.pren.find(p=>p.id===b.dataset.mv),b.dataset.m);});
   $$("[data-arr]").forEach(b=>b.onclick=()=>{close();arrivati(S.pren.find(p=>p.id===b.dataset.arr));});
   $$(".sheet [data-ge]").forEach(b=>b.onclick=()=>{close();apriScheda(S.pren.find(p=>p.id===b.dataset.ge));});
   if($("#tog")) $("#tog").onclick=()=>{ps.filter(p=>p.stato!=="arrivato").forEach(p=>setTav(p,tavDi(p).filter(n=>n!==t.nome),p.sala));close();};
@@ -676,6 +684,32 @@ async function schedaCliente(p){
   $("#scA").onclick=()=>{const e=Number(String($("#scE").value).replace(",","."));const n=Math.floor(e*PPE());if(n>0)mov(n,`Conto ${e.toFixed(2)} € (tavolo ${p.tavolo||""})`,{spesa:e});};
   $$("[data-rp]").forEach(b=>b.onclick=()=>{const x=disp[+b.dataset.rp];if(confirm(`Riscattare "${x.nome}" per ${x.punti} punti?`))mov(-x.punti,"Premio riscattato: "+x.nome,{premio:x.nome});});
 }
+
+/* ---------- GALLEON CLUB 2: icone, prossima prenotazione, zone, sposta/unisci ---------- */
+const ALLERG=/allerg|celiac|intoller|glutine|lattosio|nichel|frutta secca|crostacei/i;
+function iconeP(p){const c=p.clienteId?S.cli.get(p.clienteId):null,i=[];
+  if((c?.tags||[]).includes("VIP"))i.push("⭐");
+  if(ALLERG.test((p.note||"")+" "+(c?.note||"")))i.push("⚠️");
+  if((c?.dataNascita&&c.dataNascita.slice(5)===S.data.slice(5))||/compleann/i.test((p.note||"")+" "+(p.causale||"")))i.push("🎂");
+  if((c?.puntiFidelity||0)>=(PREMI()[0]?.punti||100))i.push("🎁");return i;}
+const zone=()=>S.cfg.zone||[];
+const zonaDi=t=>zone().find(z=>z.id===t.zona);
+function sceltaDest(p,modo){const tv=S.tav.filter(t=>t.sala===(salaP(p)||S.sala)).sort(ordNome),e={ora:p.ora,durata:durata(p)},cur=tavDi(p);
+  sheet(modo==="sposta"?`Sposta ${esc(p.nome)} su un altro tavolo`:`Unisci un tavolo a ${esc(p.nome)}`,`<p>${modo==="sposta"?"Scegli il tavolo dove si spostano":"Scegli il tavolo da aggiungere"} (ora: ${esc(cur.join(" + ")||"nessuno")}):</p><div class="chs">${tv.filter(t=>!cur.includes(t.nome)).map(t=>{const oc=occupato(S.pren,t.nome,e,p.id);return `<button class="${oc?"occ":""}" data-dst="${esc(t.nome)}">${esc(t.nome)}<small>${t.posti||""}</small></button>`;}).join("")}</div>`);
+  $$("[data-dst]").forEach(b=>b.onclick=async()=>{close();const t=S.tav.find(x=>x.nome===b.dataset.dst);await setTav(p,modo==="sposta"?[t.nome]:[...cur,t.nome],t.sala);toast(modo==="sposta"?`${p.nome} spostati al ${t.nome}`:`Tavoli uniti: ${[...cur,t.nome].join(" + ")}`);});}
+const COLZ=["#E5484D","#2F80ED","#2DBE60","#9B6BDB","#F08A24","#0FB5AE"];
+function gestisciZone(){const Z=zone().length?zone().map(z=>({...z})):[{id:"A",nome:"Zona A",colore:COLZ[0],cameriere:""},{id:"B",nome:"Zona B",colore:COLZ[1],cameriere:""}];
+  const tv=S.tav.filter(t=>t.sala===S.sala).sort(ordNome);
+  const draw2=()=>{sheet("Zone dei camerieri",`<p>Dai un nome e un colore a ogni zona, scrivi chi la serve e assegna i tavoli di ${esc(S.sala)}.</p>
+   ${Z.map((z,i)=>`<div class="grid2" style="grid-template-columns:1fr 1fr 70px;gap:8px;align-items:end"><label>Zona<input class="f" data-zn="${i}" value="${esc(z.nome)}"></label><label>Cameriere<input class="f" data-zc="${i}" value="${esc(z.cameriere||"")}"></label><label>Colore<input class="f" type="color" data-zk="${i}" value="${z.colore}" style="padding:4px"></label></div>`).join("")}
+   <button class="btn light" id="zAdd">+ Aggiungi zona</button>
+   <div class="chs" style="margin-top:8px">${tv.map(t=>{const z=Z.find(x=>x.id===t.zona);return `<button data-zt="${t.id}" style="border:3px solid ${z?z.colore:"#D5D9E0"}">${esc(t.nome)}<small>${z?esc(z.nome):"—"}</small></button>`;}).join("")}</div>
+   <p class="muted">Tocca un tavolo per passarlo alla zona successiva.</p><button class="btn green" id="zOk">Salva zone</button>`);
+   const leggi=()=>{$$("[data-zn]").forEach(x=>Z[+x.dataset.zn].nome=x.value.trim()||Z[+x.dataset.zn].nome);$$("[data-zc]").forEach(x=>Z[+x.dataset.zc].cameriere=x.value.trim());$$("[data-zk]").forEach(x=>Z[+x.dataset.zk].colore=x.value);};
+   $("#zAdd").onclick=()=>{leggi();const id=String.fromCharCode(65+Z.length);Z.push({id,nome:"Zona "+id,colore:COLZ[Z.length%COLZ.length],cameriere:""});draw2();};
+   $$("[data-zt]").forEach(b=>b.onclick=()=>{leggi();const t=tv.find(x=>x.id===b.dataset.zt),i=Z.findIndex(z=>z.id===t.zona);t.zona=i+1<Z.length?Z[i+1].id:null;draw2();});
+   $("#zOk").onclick=async()=>{leggi();try{await setDoc(doc(db,"impostazioni","locale"),{zone:Z},{merge:true});S.cfg.zone=Z;const b=writeBatch(db);tv.forEach(t=>b.update(doc(db,"tavoli",t.id),{zona:t.zona||null}));await b.commit();close();toast("Zone salvate ✓");draw();}catch(e){toast(e.code==="permission-denied"?"Solo il titolare può cambiare le zone":"Errore: "+(e.code||e.message));}};};
+  draw2();}
 
 /* ---------- fogli, scheda e menu ---------- */
 function apriScheda(p){ if(p) dettaglio(p); }
