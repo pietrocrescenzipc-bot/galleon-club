@@ -29,6 +29,7 @@ label.l{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:#3E
 .cta{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,20,34,0),rgba(11,20,34,.92) 35%);z-index:5}
 .go{display:block;width:100%;max-width:512px;margin:0 auto;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));color:#fff;font-weight:800;font-size:20px;border-radius:18px;padding:19px;box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 55%,transparent);animation:pulse 2.4s infinite}
 .go:disabled{opacity:.6;animation:none}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.hurry{max-width:512px;margin:0 auto 8px;text-align:center;color:#FFE3A1;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.5);animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.55}}
 .err{color:var(--ko);font-weight:700;margin-top:12px;text-align:center}
 .ticket{background:#fff;border-radius:24px;margin-top:18px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.4);overflow:hidden}
 .ticket .top{background:linear-gradient(135deg,var(--gold),#F5D27E);padding:20px;text-align:center;color:var(--ink)}.ticket .top b{display:block;font-size:24px}
@@ -55,12 +56,12 @@ const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sa
 const P=new URLSearchParams(location.search),pid=(P.get("p")||"").replace(/[^A-Za-z0-9_-]/g,""),fonte=(P.get("f")||"link").replace(/[^a-z0-9_-]/gi,"").slice(0,20)||"link";
 const KEY="gc_coupon_"+pid,rnd=n=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(n));return [...b].map(x=>a[x%a.length]).join("");};
 const PRIV="https://pietrocrescenzipc-bot.github.io/penelope/privacy.html";
-const regole=p=>{const r=[];if(p.dal&&p.dal>iso(new Date()))r.push("dal "+itD(p.dal));if(p.al)r.push("fino al "+itD(p.al));if(p.giorni?.length&&p.giorni.length<7)r.push("solo "+p.giorni.map(g=>GG[g]).join(", "));if(p.minPersone>1)r.push(`minimo ${p.minPersone} persone`);if(p.giorniValidita)r.push(`da usare entro ${p.giorniValidita} giorni`);return r.join(" · ");};
+const regole=p=>{const r=[];if(p.dal&&p.dal>iso(new Date()))r.push("dal "+itD(p.dal));if(p.al)r.push("fino al "+itD(p.al));if(p.giorni?.length&&p.giorni.length<7)r.push("solo "+p.giorni.map(g=>GG[g]).join(", "));if(p.giorniValidita)r.push(`da usare entro ${p.giorniValidita} giorni`);return r.join(" · ");};
 const giorniA=p=>p.al?Math.ceil((new Date(p.al+"T23:59:59")-new Date())/864e5):null;
 const testa=(p,rest)=>{const g=giorniA(p);return `<div class="brand">THE GALLEON<b>Pub &amp; Pizzeria</b></div>
  <div class="tit"><span class="tag">${esc(p.pagina?.etichetta||"PROMO RISERVATA")}</span><h1>${esc(p.titolo)}</h1></div>
  ${p.img?`<div class="hero"><img src="${p.img}" alt=""></div>`:`<div class="hero vuoto">🍕</div>`}
- <div class="pills">${g!==null&&g>=0?`<span class="pill ${g<=3?"hot":""}">⏳ ${g===0?"Scade oggi":g===1?"Scade domani":`Scade tra ${g} giorni`}</span>`:""}${rest!=null?`<span class="pill hot">🔥 ${rest>0?`Ne restano ${rest}`:"Esaurita"}</span>`:""}${p.giorni?.length&&p.giorni.length<7?`<span class="pill">📅 ${p.giorni.map(x=>GG[x].slice(0,3)).join(" ")}</span>`:""}${p.minPersone>1?`<span class="pill">👥 min ${p.minPersone}</span>`:""}</div>
+ <div class="pills">${g!==null&&g>=0?`<span class="pill ${g<=3?"hot":""}">⏳ ${g===0?"Scade oggi":g===1?"Scade domani":`Scade tra ${g} giorni`}</span>`:""}${rest!=null&&rest>0?`<span class="pill hot">🔥 Solo ${rest} ${rest===1?"coupon disponibile":"coupon disponibili"}</span>`:""}${p.giorni?.length&&p.giorni.length<7?`<span class="pill">📅 ${p.giorni.map(x=>GG[x].slice(0,3)).join(" ")}</span>`:""}</div>
  ${p.descrizione?`<div class="desc">${esc(p.descrizione)}</div>`:""}`;};
 function finale(p,c,nuovo){
  const qr=qrcode(0,"M");qr.addData(`GALLEON:${c.id}:${c.k}`);qr.make();
@@ -96,7 +97,7 @@ function finale(p,c,nuovo){
   <label class="chk"><input type="checkbox" id="mkt"><span>${esc(p.pagina?.testoMarketing||"Voglio ricevere offerte e novità del The Galleon via WhatsApp, SMS o email (facoltativo).")}</span></label>
   ${p.pagina?.chiediProfilazione!==false?`<label class="chk"><input type="checkbox" id="prof"><span>${esc(p.pagina?.testoProfilazione||"Acconsento all'uso delle mie visite e preferenze per ricevere offerte su misura (facoltativo).")}</span></label>`:""}
   <div class="err" id="err"></div></div>
-  <div class="cta"><button class="go" id="go">${esc(p.pagina?.pulsante||"Scarica la promo")} →</button></div>`;
+  <div class="cta">${rest!=null?`<div class="hurry">⚡ ${rest<=10?`Affrettati! Ultim${rest===1?"o":"i"} ${rest} coupon`:`Affrettati: restano ${rest} coupon`} — non perdere l'occasione</div>`:(giorniA(p)!==null&&giorniA(p)<=3?`<div class="hurry">⚡ Affrettati: la promo scade ${giorniA(p)===0?"oggi":giorniA(p)===1?"domani":`tra ${giorniA(p)} giorni`}</div>`:"")}<button class="go" id="go">${esc(p.pagina?.pulsante||"Scarica la promo")} →</button></div>`;
  $("#go").onclick=async()=>{
   const v=id=>($("#"+id)?.value||"").trim(),err=m=>{$("#err").textContent=m;if(m)$("#err").scrollIntoView({behavior:"smooth",block:"center"});};
   const nome=v("nome"),cognome=v("cogn"),tel=v("tel").replace(/\D/g,"").replace(/^0039|^39(?=3\d{8,9}$)/,""),mail=v("mail").toLowerCase(),nasc=v("nasc");
