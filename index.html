@@ -395,7 +395,8 @@ P.promo=async()=>{
  <div class="card" style="padding:4px 8px"><table><thead><tr><th>Promo</th><th>Periodo</th><th>Stato</th><th>Scaricati</th><th>Usati</th><th>Ritorno</th><th>Incasso</th></tr></thead><tbody>${L.map(p=>{const [t,c]=stato(p);return `<tr class="cl" data-p="${p.id}"><td><b>${esc(p.titolo)}</b><div class="muted">${esc(p.gruppoNome||p.segmento||"")}</div></td><td>${itD(p.dal)} → ${itD(p.al)}</td><td><span class="bdg ${c}">${t}</span></td><td data-s="sc">…</td><td data-s="us">…</td><td data-s="rt">…</td><td data-s="in">…</td></tr>`;}).join("")||`<tr><td colspan="7" class="muted">Nessuna promozione</td></tr>`}</tbody></table></div>`;
  $$("[data-p]").forEach(async r=>{const id=r.dataset.p,q=w=>query(collection(db,"coupon"),where("promoId","==",id),...w);const [sc,us]=await Promise.all([cnt(q([])),cnt(q([where("stato","==","usato")]))]);let inc=null;try{inc=(await getAggregateFromServer(q([where("stato","==","usato")]),{t:sum("spesa")})).data().t;}catch(e){}
   r.querySelector('[data-s="sc"]').textContent=fmt(sc);r.querySelector('[data-s="us"]').textContent=fmt(us);r.querySelector('[data-s="rt"]').textContent=(sc?Math.round(us/sc*100):0)+"%";r.querySelector('[data-s="in"]').textContent=inc?fmt(Math.round(inc))+" €":"—";
-  r.onclick=()=>edPromo(L.find(x=>x.id===id));});
+  r.onclick=()=>edPromo(L.find(x=>x.id===id));
+  if(isAdmin()){const pr=L.find(x=>x.id===id);daAvvisare(pr).then(({prima,dopo})=>{const n=prima.length+dopo.length;if(n)r.querySelector("td").insertAdjacentHTML("beforeend",`<div><span class="bdg b-w">📣 ${n} da avvisare</span></div>`);}).catch(()=>{});}});
  if($("#pN"))$("#pN").onclick=()=>edPromo(null);
  const sp=sessionStorage.getItem("segPromo");if(sp&&isAdmin()){sessionStorage.removeItem("segPromo");edPromo(null,JSON.parse(sp));}
 };
@@ -410,16 +411,57 @@ function edPromo(p,seg){
  <label class="l">Giorni validi</label><div class="chips" style="margin:0">${[1,2,3,4,5,6,0].map(g=>`<label class="chip"><input type="checkbox" data-g="${g}" ${(p.giorni||[]).includes(g)?"checked":""}> ${GG[g]}</label>`).join("")}</div>
  <div class="grid g2"><div><label class="l">Scade N giorni dopo il download</label><input class="f" type="number" min="1" id="pV" value="${esc(p.giorniValidita||"")}"></div><div><label class="l">Stato</label><select class="f" id="pS"><option value="1">Attiva</option><option value="0" ${p.attiva===false?"selected":""}>Disattivata</option></select></div></div>
  <div class="sez">Destinatari e messaggio</div><div class="card" style="background:#FAF8F3;padding:12px"><b>${esc(sg.nome)}</b><div class="muted">${esc(segDesc(sg))}</div><div id="pC" style="margin-top:4px;font-weight:700">…</div></div>
- <label class="l">Messaggio ({nome}, {link})</label><textarea class="f" id="pX">${esc(p.testo||"")}</textarea></fieldset>
+ <label class="l">Messaggio ({nome}, {link})</label><textarea class="f" id="pX">${esc(p.testo||"")}</textarea>
+ <div class="sez">⏰ Avvisi automatici sul coupon</div>
+ <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="aP" ${p.avvisoPrima?.attivo?"checked":""}> Avvisa il cliente <input class="f" type="number" min="1" max="30" id="aG" value="${esc(p.avvisoPrima?.giorni||3)}" style="width:80px"> giorni prima della scadenza, se non l'ha ancora usato</label>
+ <textarea class="f" id="aT" style="min-height:64px;margin-top:6px">${esc(p.avvisoPrima?.testo||"Ciao {nome}! ⏰ Il tuo coupon “{titolo}” scade il {scadenza}: ti aspettiamo al The Galleon! Mostra il QR in cassa 👉 {link}")}</textarea>
+ <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="aD" ${p.avvisoDopo?.attivo?"checked":""}> Messaggio dopo la scadenza, se il coupon non è stato usato</label>
+ <textarea class="f" id="aU" style="min-height:64px;margin-top:6px">${esc(p.avvisoDopo?.testo||"Ciao {nome}, il tuo coupon “{titolo}” è scaduto il {scadenza} 😔 Ci manchi! Vieni a trovarci, ti aspettiamo al The Galleon.")}</textarea>
+ <div class="muted">Puoi usare {nome}, {titolo}, {scadenza}, {link}. Il messaggio dopo la scadenza parte solo a chi ha dato il consenso marketing.</div></fieldset>
+ ${p.id&&!ro?`<div class="sez">📣 Da avvisare oggi</div><div id="aL" class="muted">Calcolo…</div>`:""}
  ${p.id?`<label class="l">Link pubblico della promo</label><div style="display:flex;gap:8px"><input class="f" readonly value="${esc(linkPromo(p.id))}"><button class="btn ghost sm" id="pL">Copia</button></div>`:""}
  ${p.id&&!ro?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" id="pE">⬇ Elenco con link personali</button><button class="btn red sm" id="pR">Elimina</button></div><div class="muted" style="margin-top:6px">L'invio automatico via WhatsApp/email arriva con il prossimo modulo; intanto l'elenco contiene il messaggio già personalizzato per ogni cliente.</div>`:""}`,
- ro?null:async ov=>{const g=s=>ov.querySelector(s).value.trim();const d={titolo:g("#pT"),descrizione:g("#pD"),testo:ov.querySelector("#pX").value,dal:g("#pDa"),al:g("#pAl"),minPersone:Math.max(1,+g("#pM")||1),giorniValidita:+g("#pV")||null,giorni:[...ov.querySelectorAll("[data-g]")].filter(x=>x.checked).map(x=>+x.dataset.g),attiva:g("#pS")==="1",seg:sg,gruppoNome:sg.nome,creata:p.creata||oggi(),modificataDa:S.me.nome||""};
+ ro?null:async ov=>{const g=s=>ov.querySelector(s).value.trim();const d={titolo:g("#pT"),descrizione:g("#pD"),testo:ov.querySelector("#pX").value,dal:g("#pDa"),al:g("#pAl"),minPersone:Math.max(1,+g("#pM")||1),giorniValidita:+g("#pV")||null,giorni:[...ov.querySelectorAll("[data-g]")].filter(x=>x.checked).map(x=>+x.dataset.g),attiva:g("#pS")==="1",seg:sg,avvisoPrima:{attivo:ov.querySelector("#aP").checked,giorni:Math.max(1,+g("#aG")||3),testo:ov.querySelector("#aT").value},avvisoDopo:{attivo:ov.querySelector("#aD").checked,testo:ov.querySelector("#aU").value},gruppoNome:sg.nome,creata:p.creata||oggi(),modificataDa:S.me.nome||""};
   if(!d.titolo||!d.al||!d.giorni.length){toast("Servono titolo, data di fine e almeno un giorno");return false;}
   if(p.id)await setDoc(doc(db,"promo",p.id),d,{merge:true});else await addDoc(collection(db,"promo"),d);toast("Promo salvata");P.promo();});
  cnt(segQuery(sg)).then(n=>ov.querySelector("#pC").textContent=n===null?"Serve un indice: esporta il segmento per crearlo":`${fmt(n)} clienti`);
  if(p.id)ov.querySelector("#pL").onclick=()=>{navigator.clipboard?.writeText(linkPromo(p.id));toast("Link copiato");};
+ if(p.id&&!ro)avvisiPromo(p,ov);
  if(p.id&&!ro){ov.querySelector("#pE").onclick=async()=>{const s=await getDocs(query(segQuery({...sg,mkt:"si"}),limit(25000)));scarica(`promo-${p.id}.csv`,csvTxt([["Nome","Cognome","Telefono","Email","Link","Messaggio"],...s.docs.map(d=>{const c=d.data(),lk=linkPromo(p.id,c);return[c.nome,c.cognome,c.telefono,c.email,lk,(p.testo||"").replace(/\{nome\}/g,c.nome||"").replace(/\{link\}/g,lk)];})]));log("export promo",{promo:p.titolo,righe:s.size});};
   ov.querySelector("#pR").onclick=async()=>{if(!confirm("Eliminare la promo? I coupon già scaricati non varranno più."))return;await deleteDoc(doc(db,"promo",p.id));ov.remove();P.promo();};}
+}
+
+
+/* ---------- avvisi coupon: prima e dopo la scadenza ---------- */
+const couponLink=c=>{const u=new URL(S.cfg.urlCoupon||"https://pietrocrescenzipc-bot.github.io/penelope/coupon.html");u.searchParams.set("p",c.promoId);u.searchParams.set("n",c.nome||"");u.searchParams.set("t",telNorm(c.telefono));return u.href;};
+const testoAvviso=(t,c)=>String(t||"").replace(/\{nome\}/g,c.nome||"").replace(/\{titolo\}/g,c.titolo||"").replace(/\{scadenza\}/g,itD(c.scadenza)).replace(/\{link\}/g,couponLink(c));
+async function daAvvisare(p){
+ const ap=p.avvisoPrima||{},ad=p.avvisoDopo||{};if(!ap.attivo&&!ad.attivo)return {prima:[],dopo:[]};
+ const [cs,av]=await Promise.all([getDocs(query(collection(db,"coupon"),where("promoId","==",p.id),where("stato","==","emesso"))),getDocs(query(collection(db,"avvisiPromo"),where("promoId","==",p.id))).catch(()=>({docs:[]}))]);
+ const fatti=new Set(av.docs.map(d=>d.id)),o=oggi(),lim=addG(o,ap.giorni||3),L=cs.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.scadenza);
+ const prima=ap.attivo?L.filter(c=>c.scadenza>=o&&c.scadenza<=lim&&!fatti.has(c.id+"_prima")):[];
+ let dopo=[];if(ad.attivo){const sc=L.filter(c=>c.scadenza<o&&!fatti.has(c.id+"_dopo"));
+  const cons=await Promise.all(sc.map(c=>getDoc(doc(db,"clienti","t"+telNorm(c.telefono))).then(d=>d.exists()&&d.data().consensi?.marketing).catch(()=>!!c.consensi?.marketing)));
+  dopo=sc.filter((c,i)=>cons[i]||c.consensi?.marketing);}
+ return {prima,dopo};
+}
+async function avvisiPromo(p,ov){
+ const box=ov.querySelector("#aL");if(!box)return;
+ const draw=async()=>{const {prima,dopo}=await daAvvisare(p);
+  if(!(p.avvisoPrima?.attivo||p.avvisoDopo?.attivo)){box.innerHTML="Attiva gli avvisi qui sopra e salva la promo.";return;}
+  const riga=(c,tipo)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F0F0EC"><span style="flex:1;color:var(--txt)"><b>${esc(c.nome)}</b> · ${esc(c.telefono)}<br><span class="muted">${tipo==="prima"?"scade":"scaduto"} il ${itD(c.scadenza)}</span></span><button class="btn ok sm" data-av="${c.id}" data-tp="${tipo}">💬 Invia</button></div>`;
+  box.innerHTML=`<div style="color:var(--txt)"><b>Prima della scadenza:</b> ${prima.length} clienti</div>${prima.map(c=>riga(c,"prima")).join("")}
+   <div style="color:var(--txt);margin-top:12px"><b>Dopo la scadenza (non usato, con consenso):</b> ${dopo.length} clienti</div>${dopo.map(c=>riga(c,"dopo")).join("")}
+   ${prima.length+dopo.length?`<button class="btn ghost sm" style="margin-top:10px" id="aCsv">⬇ Elenco con messaggi (per invio di massa)</button>`:""}
+   <div class="muted" style="margin-top:8px">“Invia” apre WhatsApp col messaggio già scritto e segna il cliente come avvisato. Quando collegheremo WhatsApp API partiranno da soli.</div>`;
+  const tutti=[...prima.map(c=>[c,"prima"]),...dopo.map(c=>[c,"dopo"])];
+  box.querySelectorAll("[data-av]").forEach(b=>b.onclick=async()=>{const [c,tp]=tutti.find(([x,t])=>x.id===b.dataset.av&&t===b.dataset.tp);
+   window.open(`https://wa.me/${telNorm(c.telefono)}?text=${encodeURIComponent(testoAvviso(tp==="prima"?p.avvisoPrima.testo:p.avvisoDopo.testo,c))}`,"_blank");
+   await setDoc(doc(db,"avvisiPromo",c.id+"_"+tp),{promoId:p.id,couponId:c.id,tipo:tp,il:serverTimestamp(),da:S.me.nome||""});b.textContent="✓ Inviato";b.disabled=true;});
+  if(box.querySelector("#aCsv"))box.querySelector("#aCsv").onclick=async()=>{scarica(`avvisi-${p.id}-${oggi()}.csv`,csvTxt([["Tipo","Nome","Telefono","Scadenza","Messaggio"],...tutti.map(([c,t])=>[t==="prima"?"promemoria":"dopo scadenza",c.nome,c.telefono,itD(c.scadenza),testoAvviso(t==="prima"?p.avvisoPrima.testo:p.avvisoDopo.testo,c)])]));
+   if(confirm("Segno tutti questi clienti come avvisati?")){const b=writeBatch(db);tutti.forEach(([c,t])=>b.set(doc(db,"avvisiPromo",c.id+"_"+t),{promoId:p.id,couponId:c.id,tipo:t,il:serverTimestamp(),da:S.me.nome||""}));await b.commit();log("avvisi promo esportati",{promo:p.titolo,righe:tutti.length});draw();}};
+ };
+ draw().catch(e=>box.innerHTML=idxLink(e));
 }
 
 /* ---------- PRIVACY GDPR ---------- */
