@@ -11,3 +11,9 @@ Usa lo stesso database Firebase di Penelope ("galleon-club"): clienti, prenotazi
 - `firestore-regole.txt` – regole da aggiungere in Firebase
 
 Ruoli: `admin` = titolari (tutto), `sala` = staff (niente esportazioni, niente privacy, niente ruoli).
+
+## Copie TEST e PRODUZIONE
+- **Produzione** = ramo `main` → https://galleon-club.pietrocrescenzi-pc.workers.dev (e GitHub Pages)
+- **Test** = ramo `test` → anteprima Cloudflare del ramo test (fascia rossa "COPIA TEST" in basso)
+- Le modifiche si fanno prima su `test`; quando sono provate si portano su `main`.
+- Entrambe usano lo stesso database Firebase (dati veri).

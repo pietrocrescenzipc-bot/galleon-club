@@ -52,7 +52,7 @@ tr.cl:hover td{background:#FBFAF6;cursor:pointer}tr.sel td{background:#FFF7E6}
 #login form{background:#fff;border-radius:22px;padding:36px;width:400px;display:flex;flex-direction:column;gap:10px}
 @media(max-width:900px){#app{flex-direction:column}nav{position:static;width:auto;height:auto;flex-direction:row;overflow-x:auto;padding:10px}nav .brand,nav .me{display:none}main{padding:18px 14px}.split,.g4,.g3,.g2{grid-template-columns:1fr}}
 </style>
-</head>
+<script src="ambiente.js"></script></head>
 <body>
 <div id="login" class="hidden"><form id="lf"><div style="text-align:center"><div style="font-size:30px">⚓</div><h2 style="margin:4px 0 0">Galleon Club</h2><div class="muted">The Galleon Pub &amp; Pizzeria</div></div><input class="f" id="lem" type="email" placeholder="Email" required autocomplete="username"><input class="f" id="lpw" type="password" placeholder="Password" required autocomplete="current-password"><button class="btn gold">Entra</button><div id="lerr" style="color:var(--ko);text-align:center;font-weight:600;font-size:15px"></div></form></div>
 <div id="app" class="hidden"><nav id="nav"></nav><div style="flex:1;min-width:0"><div style="padding:22px 38px 0;max-width:1500px"><div id="qs"><input id="qsI" placeholder="Cerca un cliente per nome o telefono…" autocomplete="off"><kbd>Ctrl K</kbd><div id="qsR" class="hidden"></div></div></div><main id="main" style="padding-top:0"></main></div></div>
