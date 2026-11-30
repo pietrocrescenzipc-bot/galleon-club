@@ -198,6 +198,16 @@ body{overflow-x:hidden}
 .opt svg{width:26px!important;height:26px!important;flex:0 0 26px}
 .banner,.banner *{color:var(--ink)!important}
 .day.on small{color:var(--ink)!important;opacity:.7}
+
+/* compatto e senza scorrimento laterale */
+html,body{overflow-x:hidden;max-width:100vw}
+#top{border-radius:0 0 18px 18px;padding-bottom:2px}
+.tb{padding:6px 8px 4px!important}
+.day{height:48px!important;flex-basis:44px!important;border-radius:12px!important}
+#top .stabs{gap:2px;padding:2px 8px!important;overflow-x:auto;scrollbar-width:none}#top .stabs::-webkit-scrollbar{display:none}
+#top .stabs button{flex:1 1 auto;min-width:0;padding:7px 8px!important;font-size:14.5px;white-space:nowrap}
+.tools{padding:6px 10px 2px!important;gap:6px!important}
+.cap{padding:2px 10px 6px!important}
 </style>
 <script src="ambiente.js"></script><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></head>
 <body>
