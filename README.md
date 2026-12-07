@@ -4,6 +4,7 @@ Usa lo stesso database Firebase di Penelope ("galleon-club"): clienti, prenotazi
 
 - `promo.html?p=ID` – pagina promo per il cliente (immagine, modulo, consensi, QR, invio su WhatsApp/email), tutta configurabile dal back office
 - `tessera.html?c=CODICE` – tessera fidelity del cliente con QR e saldo punti
+- `ordini.html` – app ORDINI di prova (tavoli, asporto con carico pizze per fascia, vista cucina/bar) in tempo reale tra i telefoni; per ora non stampa e non va in Isidoro
 - `telefono.html` – app camerieri (telefono): prenotazioni, richieste web, arrivati/non arrivati, clienti, fidelity, scanner QR
 - `sala.html` – app tablet sala: piantina, trascina i nomi sui tavoli, stato tavoli (seduti/ordinato/conto/da sparecchiare) con timer, scheda cliente con fidelity
 - `scanner.html` – scanner sala: tessere fidelity (carica punti dal conto, riscatta premi) e coupon promo

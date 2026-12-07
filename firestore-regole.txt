@@ -43,3 +43,9 @@
       allow delete: if isAdmin();
     }
     // e nella creazione di /coupon: se la promo ha maxCoupon, il contatore deve salire di 1 nello stesso salvataggio e non superare il massimo
+
+    // App ORDINI di prova (07/12/2026): ordini tavoli/asporto tra i telefoni dello staff, non va in Isidoro
+    match /ordiniTest/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
