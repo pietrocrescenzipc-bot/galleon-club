@@ -1,5 +1,7 @@
-README.md
-firestore-regole.txt
+worker.js
 wrangler.jsonc
-.assetsignore
 .git
+.github
+node_modules
+*.txt
+README.md
