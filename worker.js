@@ -19,7 +19,7 @@ export default {
     const u = new URL(req.url);
     if (!u.pathname.startsWith("/sync/")) return env.ASSETS.fetch(req);
     try {
-      if (u.pathname === "/sync/collega") return collega(u);
+      if (u.pathname === "/sync/collega") return await collega(u);
       if (u.pathname === "/sync/callback") return await callback(req, u, env);
       if (u.pathname === "/sync/ora") return json(await sincronizza(env));
       if (u.pathname === "/sync/stato") return json(await stato(env));
@@ -32,10 +32,11 @@ export default {
 /* ---------- collegamento a Pienissimo (una volta sola) ---------- */
 async function collega(u) {
   const redirect = u.origin + "/sync/callback";
-  const reg = await (await fetch(MCP + "/mcp/register", { method: "POST", headers: { "content-type": "application/json" },
+  const regRes = await fetch(MCP + "/mcp/register", { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ client_name: "Galleon Club Sync", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"], token_endpoint_auth_method: "none", scope: "offline_access" }) })).json();
-  if (!reg.client_id) throw new Error("Registrazione su Pienissimo non riuscita");
+      response_types: ["code"], token_endpoint_auth_method: "none", scope: "offline_access" }) });
+  const reg = await regRes.json().catch(() => ({}));
+  if (!reg.client_id) throw new Error("Pienissimo non permette ancora il collegamento automatico (registrazione " + regRes.status + "): serve l'autorizzazione di Pienissimo");
   const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   const q = new URLSearchParams({ response_type: "code", client_id: reg.client_id, redirect_uri: redirect, scope: "offline_access",
