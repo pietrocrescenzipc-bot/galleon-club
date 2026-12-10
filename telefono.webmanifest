@@ -1,8 +1,9 @@
 {
+ "id": "/telefono",
  "name": "Galleon Club · Camerieri",
  "short_name": "Galleon",
- "start_url": "telefono.html",
- "scope": "./",
+ "start_url": "/telefono",
+ "scope": "/telefono",
  "display": "fullscreen",
  "orientation": "portrait",
  "background_color": "#0F1B2D",

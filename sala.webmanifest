@@ -1,8 +1,9 @@
 {
+ "id": "/sala",
  "name": "Galleon Club · Sala",
  "short_name": "Galleon Sala",
- "start_url": "sala.html",
- "scope": "./",
+ "start_url": "/sala",
+ "scope": "/sala",
  "display": "fullscreen",
  "orientation": "landscape",
  "background_color": "#0F1B2D",
