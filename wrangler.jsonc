@@ -11,5 +11,6 @@
     "run_worker_first": ["/sync/*"]
   },
   "triggers": { "crons": ["*/5 * * * *"] },
-  "previews": {}
+  "previews": {},
+  "keep_vars": true
 }
