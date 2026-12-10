@@ -49,3 +49,8 @@
       allow read, create, update: if isStaff();
       allow delete: if isAdmin();
     }
+
+    // Sincronizzazione Pienissimo → Galleon Club (10/12/2026): collegamento e stato, solo titolari (e utente "Sincronizzazione", ruolo admin)
+    match /sistema/{id} {
+      allow read, write: if isAdmin();
+    }

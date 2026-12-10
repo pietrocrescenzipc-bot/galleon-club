@@ -19,3 +19,9 @@ Ruoli: `admin` = titolari (tutto), `sala` = staff (niente esportazioni, niente p
 - **Test** = ramo `test` → anteprima Cloudflare del ramo test (fascia rossa "COPIA TEST" in basso)
 - Le modifiche si fanno prima su `test`; quando sono provate si portano su `main`.
 - Entrambe usano lo stesso database Firebase (dati veri).
+
+## Sincronizzazione da Pienissimo (10/12/2026)
+- `worker.js`: ogni 5 minuti copia le prenotazioni di Pienissimo (da ieri a +45 giorni) in `prenotazioni/pns_<id>`. Verso unico: Pienissimo → Galleon Club.
+- Stato, tavoli e arrivi impostati nelle nostre app non vengono sovrascritti, salvo che lo stato cambi su Pienissimo (es. cancellata).
+- `/sync/collega` (accesso Pienissimo una volta), `/sync/ora` (sincronizza subito), `/sync/stato`.
+- Segreti Cloudflare: `SYNC_EMAIL`, `SYNC_PASSWORD` (utente staff "Sincronizzazione", ruolo admin).
